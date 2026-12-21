@@ -12,6 +12,7 @@ import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
+import com.corazonmio.cantame.shared.exception.AppException;
 import com.corazonmio.cantame.shared.response.ApiError;
 
 import lombok.extern.slf4j.Slf4j;
@@ -37,6 +38,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 .map(e -> e.getField() + " " + e.getDefaultMessage())
                 .toList();
         return build(400, messages, request);
+    }
+
+    @ExceptionHandler(AppException.class)
+    public ResponseEntity<Object> handleApp(AppException ex, WebRequest request) {
+        if (ex.getStatus().is5xxServerError()) {
+            log.error("Domain exception at {}", path(request), ex);
+        }
+        return build(ex.getStatus().value(), ex.getMessage(), request);
     }
 
     @ExceptionHandler(Exception.class)

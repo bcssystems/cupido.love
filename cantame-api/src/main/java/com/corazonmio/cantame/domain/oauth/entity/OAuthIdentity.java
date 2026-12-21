@@ -1,10 +1,11 @@
-package com.corazonmio.cantame.domain.user.entity;
+package com.corazonmio.cantame.domain.oauth.entity;
 
 import java.time.Instant;
 import java.util.UUID;
 
 import org.hibernate.annotations.CreationTimestamp;
 
+import com.corazonmio.cantame.domain.user.entity.User;
 import com.corazonmio.cantame.domain.user.enums.OAuthProvider;
 
 import jakarta.persistence.Column;

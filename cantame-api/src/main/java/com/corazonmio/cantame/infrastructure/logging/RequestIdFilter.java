@@ -1,4 +1,4 @@
-package com.corazonmio.cantame.config;
+package com.corazonmio.cantame.infrastructure.logging;
 
 import java.io.IOException;
 import java.util.Optional;

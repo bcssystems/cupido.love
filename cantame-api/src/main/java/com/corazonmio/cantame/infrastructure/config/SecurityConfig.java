@@ -1,4 +1,4 @@
-package com.corazonmio.cantame.config;
+package com.corazonmio.cantame.infrastructure.config;
 
 import java.util.List;
 

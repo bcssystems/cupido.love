@@ -348,8 +348,8 @@ Endpoints implementados:
 La siguiente fase prioritaria es elegibilidad y reglas de edad.
 
 
-FASE 7 - ELEGIBILIDAD Y REGLAS DE EDAD
---------------------------------------
+FASE 7 - ELEGIBILIDAD Y REGLAS DE EDAD [COMPLETADA]
+----------------------------------------------------
 
 La edad se calcula desde birth_date usando la fecha de la campana o liberacion.
 No se guarda una edad fija.
@@ -382,6 +382,21 @@ Antes del score se deben validar tambien:
 Commit sugerido:
 
 - Add age eligibility rules for matching
+
+Implementado:
+
+- Calculo de edad desde birth_date usando una fecha de referencia.
+- Politica de rangos de edad configurada por bandas.
+- Validacion bidireccional de rangos.
+- Rechazo de participantes menores de 18 anos.
+- Validacion de perfil completo y consentimiento.
+- Validacion de matching habilitado.
+- Validacion de genero preferido de forma mutua.
+- Restriccion opcional de ciudad y pais.
+- Servicio reutilizable sin endpoint publico de candidatos.
+- Pruebas unitarias para las bandas de edad.
+
+La siguiente fase prioritaria es matching bidireccional.
 
 
 FASE 8 - MATCHING BIDIRECCIONAL
@@ -513,10 +528,9 @@ Reglas transversales para todas las fases:
 ORDEN DE LOS SIGUIENTES COMMITS
 ===============================
 
-1. Add age eligibility rules for matching
-2. Implement bidirectional twin matching
-3. Add scheduled twin release process
-4. Implement optional Instagram sharing for twins
+1. Implement bidirectional twin matching
+2. Add scheduled twin release process
+3. Implement optional Instagram sharing for twins
 
 
 ESTILO DE COMMITS

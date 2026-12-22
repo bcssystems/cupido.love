@@ -451,8 +451,8 @@ El resultado queda en estado CALCULATED y preparado para la siguiente fase:
 liberacion programada de twins.
 
 
-FASE 9 - LIBERACION DE TWINS
-----------------------------
+FASE 9 - LIBERACION DE TWINS [COMPLETADA]
+------------------------------------------
 
 Crear resultados por campana con:
 
@@ -469,6 +469,19 @@ usuario reciba multiples twins en la misma campana.
 Commit sugerido:
 
 - Add scheduled twin release process
+
+Implementado:
+
+- Scheduler configurable mediante MATCHING_RELEASE_POLL_INTERVAL.
+- Liberacion basada en twinsReleaseAt y la zona horaria de la campana.
+- Seleccion descendente por score final.
+- Un solo twin por usuario dentro de la misma campana.
+- Bloqueo pesimista de la campana para evitar liberaciones concurrentes.
+- Proceso idempotente: una campana solo pasa una vez a RELEASED.
+- Resultados no seleccionados permanecen calculados, sin exponerse como twins.
+
+La siguiente fase prioritaria es informacion publica autorizada e Instagram
+opcional.
 
 
 FASE 10 - INFORMACION PUBLICA E INSTAGRAM
@@ -551,8 +564,7 @@ Reglas transversales para todas las fases:
 ORDEN DE LOS SIGUIENTES COMMITS
 ===============================
 
-1. Add scheduled twin release process
-2. Implement optional Instagram sharing for twins
+1. Implement optional Instagram sharing for twins
 
 
 ESTILO DE COMMITS

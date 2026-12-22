@@ -10,6 +10,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.corazonmio.cupido.domain.identityaccess.user.UserService;
+import com.corazonmio.cupido.domain.audit.AuditService;
+import com.corazonmio.cupido.domain.audit.enums.AuditAction;
 import com.corazonmio.cupido.domain.profile.entity.UserProfile;
 import com.corazonmio.cupido.domain.profile.exception.InvalidBirthDateException;
 import com.corazonmio.cupido.domain.profile.exception.InvalidProfileException;
@@ -25,6 +27,7 @@ import lombok.RequiredArgsConstructor;
 public class ProfileServiceImpl implements ProfileService {
     private final ProfileRepository profileRepository;
     private final UserService userService;
+    private final AuditService auditService;
 
     @Override
     @Transactional(readOnly = true)
@@ -54,7 +57,9 @@ public class ProfileServiceImpl implements ProfileService {
                 command.sensitiveDataConsent(),
                 Set.copyOf(command.preferredGenders()));
 
-        return profileRepository.save(profile);
+        UserProfile saved = profileRepository.save(profile);
+        auditService.record(userId, AuditAction.PROFILE_UPDATED, "USER_PROFILE", saved.getProfileId());
+        return saved;
     }
 
     private void validate(UpdateProfileCommand command) {

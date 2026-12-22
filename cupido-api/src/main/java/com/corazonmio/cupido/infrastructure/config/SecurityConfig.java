@@ -4,8 +4,10 @@ import java.util.List;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -28,11 +30,16 @@ public class SecurityConfig {
             AuthJwtConverter jwtConverter,
             RestAuthenticationEntryPoint entryPoint,
             OAuthFailureHandler oAuthFailureHandler,
-            OAuthSuccessHandler oAuthSuccessHandler    
+            OAuthSuccessHandler oAuthSuccessHandler,
+            @Value("${app.security.csrf.enabled:true}") boolean csrfEnabled
         ) throws Exception {
+        if (csrfEnabled) {
+            http.csrf(csrf -> csrf.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse()));
+        } else {
+            http.csrf(csrf -> csrf.disable());
+        }
         return http
             .cors(Customizer.withDefaults())
-            .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/v1/auth/**", "/api/v1/invitations/**", "/oauth2/**", "/login/oauth2/**").permitAll()
                 .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
@@ -59,7 +66,8 @@ public class SecurityConfig {
         var config = new CorsConfiguration();
         config.setAllowedOrigins(props.allowedOrigins());
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        config.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-XSRF-TOKEN"));
+        config.setExposedHeaders(List.of("X-XSRF-TOKEN"));
         config.setAllowCredentials(true);
         config.setMaxAge(3600L);
 

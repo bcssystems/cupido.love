@@ -18,6 +18,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.corazonmio.cupido.domain.identityaccess.token.TokenService;
 import com.corazonmio.cupido.domain.identityaccess.user.UserService;
+import com.corazonmio.cupido.domain.audit.AuditService;
+import com.corazonmio.cupido.domain.audit.enums.AuditAction;
 import com.corazonmio.cupido.domain.partner.dto.request.PartnerAnswerRequest;
 import com.corazonmio.cupido.domain.partner.dto.request.SubmitPartnerAnswersRequest;
 import com.corazonmio.cupido.domain.partner.dto.response.PartnerPairResponse;
@@ -48,6 +50,7 @@ public class PartnerPairServiceImpl implements PartnerPairService {
     private final UserService userService;
     private final TokenService tokenService;
     private final ObjectMapper objectMapper;
+    private final AuditService auditService;
 
     @Override
     @Transactional
@@ -72,6 +75,7 @@ public class PartnerPairServiceImpl implements PartnerPairService {
             throw new InvalidPartnerPairException("This partner code cannot be used");
         }
         pair.link(userService.getUserByIdOrThrow(userId), Instant.now());
+        auditService.record(userId, AuditAction.PARTNER_PAIR_JOINED, "PARTNER_PAIR", pair.getPairId());
         return PartnerPairResponse.withoutCode(pair);
     }
 

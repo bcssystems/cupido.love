@@ -10,6 +10,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.corazonmio.cupido.domain.event.campaign.CampaignRepository;
+import com.corazonmio.cupido.domain.audit.AuditService;
+import com.corazonmio.cupido.domain.audit.enums.AuditAction;
 import com.corazonmio.cupido.domain.event.campaign.enums.CampaignStatus;
 import com.corazonmio.cupido.domain.event.campaign.exception.CampaignNotFoundException;
 import com.corazonmio.cupido.domain.identityaccess.token.TokenService;
@@ -34,6 +36,7 @@ public class InvitationServiceImpl implements InvitationService {
     private final UserService userService;
     private final TokenService tokenService;
     private final FrontendProperties frontend;
+    private final AuditService auditService;
 
     @Override
     @Transactional
@@ -57,6 +60,7 @@ public class InvitationServiceImpl implements InvitationService {
                 request.expiresAt(),
                 request.maxResponses());
         Invitation saved = invitationRepository.save(invitation);
+        auditService.record(ownerId, AuditAction.INVITATION_CREATED, "INVITATION", saved.getInvitationId());
         return InvitationResponse.from(saved, buildInvitationUrl(rawToken));
     }
 
@@ -75,6 +79,7 @@ public class InvitationServiceImpl implements InvitationService {
         Invitation invitation = invitationRepository.findByInvitationIdAndOwner_UserId(invitationId, ownerId)
                 .orElseThrow(() -> new InvitationNotFoundException(invitationId));
         if (invitation.getRevokedAt() == null) invitation.revoke(Instant.now());
+        auditService.record(ownerId, AuditAction.INVITATION_REVOKED, "INVITATION", invitationId);
     }
 
     @Override

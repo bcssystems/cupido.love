@@ -8,6 +8,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.corazonmio.cupido.domain.identityaccess.user.UserService;
+import com.corazonmio.cupido.domain.audit.AuditService;
+import com.corazonmio.cupido.domain.audit.enums.AuditAction;
 import com.corazonmio.cupido.domain.matching.MatchingResultRepository;
 import com.corazonmio.cupido.domain.matching.dto.response.TwinResponse;
 import com.corazonmio.cupido.domain.matching.entity.MatchingResult;
@@ -30,6 +32,7 @@ public class TwinInteractionServiceImpl implements TwinInteractionService {
     private final TwinReportRepository twinReportRepository;
     private final TwinRatingRepository twinRatingRepository;
     private final NotificationService notificationService;
+    private final AuditService auditService;
 
     @Override
     @Transactional(readOnly = true)
@@ -51,6 +54,7 @@ public class TwinInteractionServiceImpl implements TwinInteractionService {
         if (!userBlockRepository.existsByBlocker_UserIdAndBlocked_UserId(userId, counterpartId)) {
             userBlockRepository.save(new com.corazonmio.cupido.domain.matching.interaction.entity.UserBlock(
                     userService.getUserByIdOrThrow(userId), userService.getUserByIdOrThrow(counterpartId)));
+            auditService.record(userId, AuditAction.TWIN_BLOCKED, "MATCHING_RESULT", matchId);
         }
     }
 
@@ -63,6 +67,7 @@ public class TwinInteractionServiceImpl implements TwinInteractionService {
         }
         twinReportRepository.save(new com.corazonmio.cupido.domain.matching.interaction.entity.TwinReport(
                 match, userService.getUserByIdOrThrow(userId), reason.trim()));
+        auditService.record(userId, AuditAction.TWIN_REPORTED, "MATCHING_RESULT", matchId);
     }
 
     @Override
@@ -74,6 +79,7 @@ public class TwinInteractionServiceImpl implements TwinInteractionService {
         else twinRatingRepository.save(new com.corazonmio.cupido.domain.matching.interaction.entity.TwinRating(
                 match, userService.getUserByIdOrThrow(userId), rating));
         notificationService.notifyMatchRated(match, userId, rating);
+        auditService.record(userId, AuditAction.TWIN_RATED, "MATCHING_RESULT", matchId);
     }
 
     private TwinResponse toResponse(MatchingResult match, UUID userId, UserProfile ownProfile) {

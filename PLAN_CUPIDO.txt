@@ -564,8 +564,8 @@ Endpoints implementados:
 La siguiente fase prioritaria es la dinamica independiente para parejas.
 
 
-FASE 12 - DINAMICA PARA PAREJAS
-------------------------------
+FASE 12 - DINAMICA PARA PAREJAS [COMPLETADA]
+---------------------------------------------
 
 Funcionalidad independiente del matching romantico:
 
@@ -579,6 +579,34 @@ Funcionalidad independiente del matching romantico:
 Commit sugerido:
 
 - Add partner questionnaire experience
+
+Implementado:
+
+- Creacion de parejas con codigo criptograficamente seguro.
+- Solo se almacena el hash SHA-256 del codigo.
+- Vinculacion de una segunda cuenta autenticada.
+- Expiracion de codigos de vinculacion a los 30 dias.
+- Preguntas reutilizables del banco activo.
+- Respuestas propias y respuestas sobre la pareja.
+- Validacion de tipos de pregunta y valores JSON.
+- Comparacion de predicciones contra respuestas propias.
+- Score recreativo para cada integrante.
+- Identificacion de quien conoce mejor a la otra persona.
+- Modulo completamente separado del matching romantico.
+- Sin chat, mensajeria ni solicitudes de conversacion.
+
+Migracion implementada:
+
+- V13__create_partner_questionnaire.sql
+
+Endpoints implementados:
+
+- POST /api/v1/users/me/partner-pairs
+- POST /api/v1/users/me/partner-pairs/join/{invitationCode}
+- GET /api/v1/users/me/partner-pairs
+- GET /api/v1/users/me/partner-pairs/{pairId}/questions
+- POST /api/v1/users/me/partner-pairs/{pairId}/answers
+- GET /api/v1/users/me/partner-pairs/{pairId}/score
 
 
 HARDENING Y PROTECCION DE DATOS

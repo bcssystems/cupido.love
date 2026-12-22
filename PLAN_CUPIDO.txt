@@ -527,8 +527,8 @@ Endpoints implementados:
 La siguiente fase prioritaria es notificaciones de eventos.
 
 
-FASE 11 - NOTIFICACIONES DE EVENTOS
------------------------------------
+FASE 11 - NOTIFICACIONES DE EVENTOS [COMPLETADA]
+--------------------------------------------------
 
 Notificaciones permitidas:
 
@@ -541,6 +541,27 @@ No se crearan notificaciones de mensajes porque no existira mensajeria.
 Commit sugerido:
 
 - Add twin event notification system
+
+Implementado:
+
+- Notificaciones internas para twin liberado.
+- Notificaciones internas cuando el match es valorado.
+- Notificaciones para cambios importantes de campaña.
+- Bandeja autenticada de notificaciones.
+- Marcado individual como leida.
+- Asociacion opcional con campana y match.
+- Sin notificaciones de mensajes ni chat.
+
+Migracion implementada:
+
+- V12__create_cupido_notifications.sql
+
+Endpoints implementados:
+
+- GET /api/v1/users/me/notifications
+- POST /api/v1/users/me/notifications/{notificationId}/read
+
+La siguiente fase prioritaria es la dinamica independiente para parejas.
 
 
 FASE 12 - DINAMICA PARA PAREJAS
@@ -589,7 +610,7 @@ Reglas transversales para todas las fases:
 ORDEN DE LOS SIGUIENTES COMMITS
 ===============================
 
-1. Add twin event notification system
+1. Add partner questionnaire experience
 
 
 ESTILO DE COMMITS

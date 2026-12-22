@@ -1,0 +1,447 @@
+PLAN DE DESARROLLO - CUPIDO
+===========================
+
+Objetivo
+--------
+Construir una plataforma social para San Valentin en la que los usuarios puedan
+registrarse, invitar amigos para responder preguntas sobre ellos y encontrar un
+twin compatible mediante matching bidireccional. La interaccion posterior se
+limitara a compartir informacion publica e Instagram de forma voluntaria.
+
+La plataforma tambien tendra una dinamica independiente para personas con
+pareja, enfocada en descubrir quien conoce mejor al otro.
+
+
+ESTADO ACTUAL
+-------------
+
+- Backend: Spring Boot 4.2.1.
+- Java: 21.
+- Build: Maven.
+- Base de datos: PostgreSQL.
+- Migraciones: Flyway.
+- Autenticacion: JWT, cookies y Google OAuth2.
+- Persistencia: Spring Data JPA.
+- API versionada automaticamente con /api/v1.
+- Respuestas HTTP envueltas en ApiResponse.
+- Manejo global de excepciones.
+- Dominio serenata desactivado del escaneo JPA y sin creacion de sus tablas.
+
+
+ARQUITECTURA
+------------
+
+El codigo se organiza por dominio:
+
+com.corazonmio.cupido
+|- domain
+|  |- identityaccess
+|  |- profile
+|  |- questionnaire
+|  |- invitation
+|  |- matching
+|  |- twin
+|  |- notification
+|  \- event
+|- infrastructure
+\- shared
+
+Cada modulo nuevo debe seguir, cuando aplique, esta estructura:
+
+module/
+|- entity/
+|- enums/
+|- exception/
+|- record/
+|- dto/
+|- ModuleRepository.java
+|- ModuleService.java
+|- ModuleServiceImpl.java
+\- ModuleController.java
+
+
+REGLAS DE PROGRAMACION
+----------------------
+
+1. Los controladores deben ser delgados y delegar la logica al servicio.
+2. Cada servicio tendra interfaz e implementacion.
+3. Los records se usaran para commands, requests y responses simples.
+4. Las entidades usaran UUID, constructor protegido y acceso controlado.
+5. Las relaciones JPA usaran LAZY por defecto.
+6. Los enums se persistiran como texto con EnumType.STRING.
+7. Las operaciones de escritura usaran @Transactional.
+8. Las consultas usaran @Transactional(readOnly = true).
+9. Los errores de negocio tendran excepciones propias del dominio.
+10. Las respuestas publicas usaran DTOs y metodos estaticos from(...).
+11. Toda modificacion de esquema se hara con una migracion Flyway.
+12. Hibernate permanecera en modo validate; no se usara para crear el esquema.
+13. Los secretos se configuraran mediante variables de entorno.
+14. Los datos sensibles tendran consentimiento, privacidad y controles de acceso.
+15. La edad se calculara desde la fecha de nacimiento, no desde un numero editable.
+16. Los menores de 18 anos no podran participar en el matching.
+17. El chat y la mensajeria no forman parte del alcance de Cupido.
+
+
+FASE 0 - PREPARACION Y LIMPIEZA
+------------------------------
+
+Objetivo: dejar una base limpia para Cupido.
+
+- Confirmar PostgreSQL funcionando.
+- Crear la base cupido y el usuario cupido.
+- Configurar las variables JWT y OAuth.
+- Eliminar definitivamente las referencias de serenata que ya no se usaran.
+- Eliminar el codigo de chat, conversaciones y mensajes si existe.
+- Mantener identityaccess como base de autenticacion.
+- Verificar compilacion y migraciones en una base nueva.
+
+Commit sugerido:
+Remove unused serenata domain model
+
+
+FASE 1 - PERFIL DEL USUARIO
+---------------------------
+
+Crear el perfil necesario para el matching:
+
+- Ciudad.
+- Zona horaria.
+- Fecha de nacimiento.
+- Genero con el que se identifica.
+- Orientacion sexual.
+- Generos que desea conocer.
+- Preferencia de misma ciudad.
+- Estado de participacion en la campana.
+- Instagram opcional.
+- Configuracion de privacidad.
+- Consentimientos necesarios.
+
+Reglas:
+
+- No exponer orientacion o genero sin consentimiento.
+- Permitir editar preferencias antes del cierre de la campana.
+- Separar datos privados de datos publicos del perfil.
+- Confirmar la fecha de nacimiento durante el registro.
+- Bloquear el acceso a participantes menores de 18 anos.
+- No asumir que Google OAuth siempre proporciona la fecha de nacimiento.
+
+Google OAuth puede confirmar la identidad y el email, pero no garantiza que
+entregue la fecha de nacimiento. Por eso la fecha sera un dato requerido del
+perfil y, si un proveedor verificado la entrega en el futuro, se podra marcar
+su fuente de verificacion.
+
+Commit sugerido:
+Add user profile and matching preferences
+
+
+FASE 2 - CAMPANAS Y EVENTOS
+---------------------------
+
+Crear el concepto de campana para permitir varias ediciones de Cupido:
+
+- Nombre de la campana.
+- Fecha de inicio.
+- Fecha de cierre.
+- Fecha y hora de liberacion de twins.
+- Zona horaria.
+- Estado de la campana.
+- Configuracion de preguntas.
+- Configuracion de matching.
+
+Ejemplo:
+
+- Valentin 2027.
+
+Commit sugerido:
+Add Cupido campaign and event management
+
+
+FASE 3 - BANCO DE PREGUNTAS
+---------------------------
+
+No crear seis columnas fijas. Crear un sistema flexible de preguntas.
+
+Conceptos:
+
+- Question.
+- QuestionOption.
+- CampaignQuestion.
+- QuestionType.
+- QuestionAnswer.
+
+Tipos iniciales:
+
+- Seleccion unica.
+- Seleccion multiple.
+- Escala.
+- Texto corto.
+- Lugar de Google Places.
+
+Las seis primeras preguntas se agregaran mediante configuracion o migracion,
+no como campos permanentes de la tabla de usuarios.
+
+Commit sugerido:
+Add questionnaire domain model
+
+
+FASE 4 - UBICACIONES
+--------------------
+
+Para preguntas de lugares se guardara:
+
+- Google Place ID.
+- Nombre del establecimiento.
+- Ciudad.
+- Latitud.
+- Longitud.
+
+No se dependera solamente del texto que escriba el usuario.
+
+La API key de Google Maps/Places debe estar restringida por aplicacion, dominio
+y APIs permitidas.
+
+Commit sugerido:
+Add Google Places question support
+
+
+FASE 5 - INVITACIONES DE AMIGOS
+------------------------------
+
+Cada usuario podra generar enlaces unicos:
+
+/invite/{token}
+
+El sistema debe controlar:
+
+- Token seguro y no predecible.
+- Fecha de expiracion.
+- Campana asociada.
+- Usuario propietario.
+- Respuestas duplicadas.
+- Limite de respuestas.
+- Revocacion del enlace.
+- Reportes y abuso.
+
+Inicialmente el amigo podra responder sin registrarse, pero se debe guardar la
+respuesta asociada al token y a la campana.
+
+Commit sugerido:
+Implement friend invitation links
+
+
+FASE 6 - RESPUESTAS SOBRE EL USUARIO
+------------------------------------
+
+Separar claramente:
+
+- Respuestas del propio usuario sobre si mismo.
+- Respuestas de amigos sobre el usuario.
+- Fuente de cada respuesta.
+- Fecha de respuesta.
+- Estado de validacion.
+
+Las respuestas podran alimentar el matching sin revelar automaticamente quien
+respondio cada pregunta.
+
+Commit sugerido:
+Add questionnaire response storage
+
+
+FASE 6.1 - REGLAS DE EDAD
+-------------------------
+
+La edad se calculara usando birth_date y la fecha de la campana o liberacion.
+No se guardara una edad fija porque cambiaria con el tiempo.
+
+Rangos sugeridos de matching:
+
+- Menor de 18 anos: acceso no permitido.
+- 18 - 20 anos: candidatos de 18 - 22 anos.
+- 21 - 24 anos: candidatos de 18 - 27 anos.
+- 25 - 29 anos: candidatos de 22 - 33 anos.
+- 30 - 39 anos: candidatos de 25 - 45 anos.
+- 40 - 49 anos: candidatos de 33 - 55 anos.
+- 50 - 59 anos: candidatos de 40 - 65 anos.
+- 60 anos o mas: candidatos de 50 anos en adelante.
+
+La compatibilidad de edad debe ser bidireccional. A y B solo son elegibles si:
+
+- La edad de B esta dentro del rango permitido por A.
+- La edad de A esta dentro del rango permitido por B.
+
+La edad se valida antes de calcular el porcentaje de compatibilidad.
+
+Commit sugerido:
+Add age eligibility rules for matching
+
+
+FASE 7 - ELEGIBILIDAD Y MATCHING
+-------------------------------
+
+Antes del porcentaje se deben aplicar filtros:
+
+- Campana activa.
+- Usuarios participantes.
+- Compatibilidad de orientacion.
+- Compatibilidad de genero preferido.
+- Restriccion de ciudad si fue seleccionada.
+- Compatibilidad bidireccional de edades.
+- Usuarios no bloqueados.
+- Usuarios que no hayan sido excluidos.
+
+El matching debe ser bidireccional:
+
+score(A -> B)
+score(B -> A)
+
+El resultado final puede calcularse como:
+
+scoreFinal = (scoreAtoB + scoreBtoA) / 2
+
+El score de cada direccion se calculara con estas categorias:
+
+- Personalidad: 25%.
+- Valores personales: 25%.
+- Intereses y pasatiempos: 20%.
+- Expectativas romanticas: 15%.
+- Estilo de vida: 10%.
+- Preferencia de citas: 5%.
+
+La suma de las categorias debe ser 100%. Cada pregunta debe pertenecer a una
+categoria para poder calcular su aporte. Las preferencias de genero,
+orientacion, ciudad y edad funcionan como filtros de elegibilidad antes del
+score, no como sustitutos del score.
+
+Se debe guardar el resultado calculado para que no cambie despues de la
+liberacion de twins.
+
+El algoritmo debe ser una estrategia reemplazable, no codigo mezclado dentro
+de un controlador.
+
+Commit sugerido:
+Implement bidirectional twin matching
+
+
+FASE 8 - LIBERACION DE TWINS
+----------------------------
+
+El sistema debe calcular los resultados antes de la hora publica y liberarlos
+cuando llegue la fecha configurada.
+
+Conceptos:
+
+- TwinMatch.
+- MatchScore.
+- MatchStatus.
+- ReleaseJob.
+
+Reglas:
+
+- Un usuario no debe recibir multiples twins en la misma campana.
+- El resultado debe ser consistente en ambas direcciones.
+- La zona horaria debe ser explicita.
+- El job debe ser idempotente.
+- Debe existir registro de ejecucion y errores.
+
+Commit sugerido:
+Add scheduled twin release process
+
+
+FASE 9 - INFORMACION PUBLICA E INSTAGRAM
+----------------------------------------
+
+Despues de liberar un twin:
+
+- Mostrar informacion publica permitida.
+- Permitir compartir Instagram voluntariamente.
+- Permitir bloquear y reportar.
+- Permitir calificar la experiencia.
+
+Instagram nunca se compartira automaticamente.
+El usuario debe elegir explicitamente si desea mostrar su Instagram.
+
+Commit sugerido:
+Implement optional Instagram sharing for twins
+
+
+FASE 10 - NOTIFICACIONES
+------------------------
+
+Tipos iniciales:
+
+- Twin liberado.
+- Match calificado.
+
+No se crearan notificaciones de chat porque la mensajeria esta fuera del
+alcance. Primero se puede implementar persistencia de notificaciones de eventos
+y despues agregar email o push.
+
+Commit sugerido:
+Add twin notification system
+
+
+FASE 11 - DINAMICA PARA PAREJAS
+------------------------------
+
+Esta funcionalidad sera independiente del matching romantico:
+
+- Crear codigo de pareja.
+- Vincular dos cuentas.
+- Responder preguntas sobre la pareja.
+- Comparar respuestas.
+- Calcular quien conoce mejor al otro.
+- Mostrar resultado recreativo.
+
+Commit sugerido:
+Add partner questionnaire experience
+
+
+SEGURIDAD Y PRIVACIDAD
+----------------------
+
+- No versionar secretos.
+- Usar variables de entorno para JWT y OAuth.
+- Rotar credenciales que hayan sido expuestas.
+- Proteger orientacion, genero, ciudad y fecha de nacimiento mediante permisos.
+- No mostrar la edad exacta si la politica de privacidad solo requiere un rango.
+- Validar que todos los participantes tengan al menos 18 anos.
+- Ejecutar matching solo entre usuarios elegibles en ambas direcciones.
+- Implementar bloqueo y reportes.
+- Evitar revelar la identidad de amigos sin consentimiento.
+- Limitar invitaciones y respuestas para evitar abuso.
+- Validar todos los datos recibidos.
+- Registrar auditoria de acciones sensibles.
+
+
+ESTILO DE COMMITS
+-----------------
+
+Los commits deben seguir el estilo actual:
+
+- En ingles.
+- Descriptivos.
+- En modo imperativo.
+- Una responsabilidad por commit.
+- Sin mezclar refactors grandes con funcionalidad nueva.
+
+Ejemplos:
+
+- Add user profile and matching preferences
+- Add questionnaire response storage
+- Implement friend invitation links
+- Add bidirectional twin matching
+- Add optional Instagram sharing for twins
+
+
+VALIDACION POR FASE
+-------------------
+
+Cada fase debe terminar con:
+
+- Compilacion Maven exitosa.
+- Migraciones Flyway validas.
+- Pruebas unitarias de reglas de negocio.
+- Pruebas de repositorio cuando aplique.
+- Pruebas de controlador para endpoints nuevos.
+- Verificacion de que no se introduzcan secretos.
+- Commit descriptivo y separado.

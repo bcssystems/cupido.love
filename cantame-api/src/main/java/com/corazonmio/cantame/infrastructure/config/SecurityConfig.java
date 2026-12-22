@@ -11,6 +11,8 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import com.corazonmio.cantame.domain.identityaccess.auth.oauth.OAuthFailureHandler;
+import com.corazonmio.cantame.domain.identityaccess.auth.oauth.OAuthSuccessHandler;
 import com.corazonmio.cantame.domain.identityaccess.security.AuthJwtConverter;
 import com.corazonmio.cantame.domain.identityaccess.security.CookieBearerTokenResolver;
 import com.corazonmio.cantame.domain.identityaccess.token.TokenService;
@@ -24,7 +26,10 @@ public class SecurityConfig {
             TokenService tokenService,
             CookieBearerTokenResolver tokenResolver,
             AuthJwtConverter jwtConverter,
-            RestAuthenticationEntryPoint entryPoint) throws Exception {
+            RestAuthenticationEntryPoint entryPoint,
+            OAuthFailureHandler oAuthFailureHandler,
+            OAuthSuccessHandler oAuthSuccessHandler    
+        ) throws Exception {
         return http
             .cors(Customizer.withDefaults())
             .csrf(csrf -> csrf.disable())
@@ -38,6 +43,10 @@ public class SecurityConfig {
                 .jwt(jwt -> jwt
                     .decoder(tokenService.accessDecoder())
                     .jwtAuthenticationConverter(jwtConverter)))
+            .oauth2Login(oauth -> oauth
+                .loginPage("/oauth2/authorization/google")
+                .successHandler(oAuthSuccessHandler)
+                .failureHandler(oAuthFailureHandler))
             .exceptionHandling(ex -> ex
                 .authenticationEntryPoint(entryPoint)
                 .accessDeniedHandler(entryPoint))
@@ -50,6 +59,7 @@ public class SecurityConfig {
         config.setAllowedOrigins(props.allowedOrigins());
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        config.setAllowCredentials(true);
         config.setMaxAge(3600L);
 
         var source = new UrlBasedCorsConfigurationSource();

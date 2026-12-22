@@ -6,7 +6,7 @@ import com.corazonmio.cantame.domain.identityaccess.user.entity.User;
 public record UserResponse(UUID id, String email, String displayName, String timezone) {
     public static UserResponse from(User user) {
         return new UserResponse(
-            user.getId(), 
+            user.getUserId(), 
             user.getEmail(), 
             user.getDisplayName(), 
             user.getTimezone());

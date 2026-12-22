@@ -42,8 +42,8 @@ public class AuthServiceImpl implements AuthService {
         if (user.getStatus() != UserStatus.ACTIVE) throw new AccountDisabledException();
 
         Instant now = Instant.now();
-        sessionRepository.findByUserIdAndRevokedAtIsNull(userId)
-            .ifPresent(old -> sessionRepository.revoke(old.getId(), now));
+        sessionRepository.findByUser_UserIdAndRevokedAtIsNull(userId)
+            .ifPresent(old -> sessionRepository.revoke(old.getAuthSessionId(), now));
 
         UUID sessionId = UUID.randomUUID();
         UUID jti = UUID.randomUUID();
@@ -79,7 +79,7 @@ public class AuthServiceImpl implements AuthService {
                 resolveDisplayName(command.displayName(), signup.getClaimAsString("name"), email),
                 command.timezone()));
 
-        return new AuthResult(user, startSession(user.getId()));
+        return new AuthResult(user, startSession(user.getUserId()));
     }
 
     // noRollbackFor: al detectar reutilización se REVOCA la sesión y después se lanza la excepción;
@@ -92,7 +92,7 @@ public class AuthServiceImpl implements AuthService {
         UUID userId = parseUuid(jwtToken.getSubject());
         Instant now = Instant.now();
 
-        AuthSession session = sessionRepository.findByIdAndRevokedAtIsNull(sessionId)
+        AuthSession session = sessionRepository.findByAuthSessionIdAndRevokedAtIsNull(sessionId)
                 .orElseThrow(InvalidTokenException::new);
 
         String presentedHash = tokenService.hashToken(refreshToken);
@@ -101,7 +101,7 @@ public class AuthServiceImpl implements AuthService {
                 presentedHash.getBytes(StandardCharsets.UTF_8));
 
         if (reused
-                || !session.getUser().getId().equals(userId)
+                || !session.getUser().getUserId().equals(userId)
                 || !session.getExpiresAt().isAfter(now)
                 || session.getUser().getStatus() != UserStatus.ACTIVE) {
             sessionRepository.revoke(sessionId, now);

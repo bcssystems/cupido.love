@@ -28,9 +28,7 @@ public class UserServiceImpl implements UserService {
         String email = command.email().trim().toLowerCase(Locale.ROOT);
         validateTimezone(command.timezone());
 
-        if (userRepository.existsByEmail(email)) {
-            throw new UserAlreadyExistsException();
-        }
+        if (userRepository.existsByEmail(email)) throw new UserAlreadyExistsException();
 
         User user = new User(command.displayName(), command.timezone());
         user.setEmail(email);

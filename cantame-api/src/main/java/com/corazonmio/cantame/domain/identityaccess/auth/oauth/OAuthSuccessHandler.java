@@ -52,7 +52,7 @@ public class OAuthSuccessHandler implements AuthenticationSuccessHandler {
 
             var existing = oAuthService.findUserByIdentityOrNull(provider, principal.getSubject());
             if (existing.isPresent()) {
-                AuthTokens tokens = authService.startSession(existing.get().getId());
+                AuthTokens tokens = authService.startSession(existing.get().getUserId());
                 cookieService.clearSignupCookie(response);
                 cookieService.setAuthCookies(response, tokens.accessToken(), tokens.refreshToken());
                 redirect(response, frontend.successPath(), null);

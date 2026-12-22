@@ -27,10 +27,10 @@ public class AuthJwtConverter implements Converter<Jwt, UsernamePasswordAuthenti
         UUID userId = parseUuid(jwt.getSubject());
         UUID sessionId = parseUuid(jwt.getClaimAsString("sid"));
 
-        AuthSession session = sessions.findByIdAndRevokedAtIsNull(sessionId)
+        AuthSession session = sessions.findByAuthSessionIdAndRevokedAtIsNull(sessionId)
                 .orElseThrow(() -> new InvalidBearerTokenException("Session is not active"));
 
-        if (!session.getUser().getId().equals(userId) || !session.getExpiresAt().isAfter(Instant.now())) {
+        if (!session.getUser().getUserId().equals(userId) || !session.getExpiresAt().isAfter(Instant.now())) {
             throw new InvalidBearerTokenException("Session does not match the token");
         }
         if (session.getUser().getStatus() != UserStatus.ACTIVE) {

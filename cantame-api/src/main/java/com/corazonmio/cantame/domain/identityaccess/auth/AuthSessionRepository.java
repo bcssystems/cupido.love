@@ -14,9 +14,9 @@ import com.corazonmio.cantame.domain.identityaccess.auth.entity.AuthSession;
 
 public interface AuthSessionRepository extends JpaRepository<AuthSession, UUID> {
     @EntityGraph(attributePaths = "user")
-    Optional<AuthSession> findByIdAndRevokedAtIsNull(UUID id);
+    Optional<AuthSession> findByAuthSessionIdAndRevokedAtIsNull(UUID id);
 
-    Optional<AuthSession> findByUserIdAndRevokedAtIsNull(UUID userId);
+    Optional<AuthSession> findByUser_UserIdAndRevokedAtIsNull(UUID userId);
 
     @Modifying
     @Query("""
@@ -25,7 +25,7 @@ public interface AuthSessionRepository extends JpaRepository<AuthSession, UUID> 
                    s.currentJti = :newJti,
                    s.expiresAt = :expiresAt,
                    s.updatedAt = :now
-             where s.id = :id
+             where s.authSessionId = :id
                and s.revokedAt is null
                and s.refreshHash = :oldHash
             """)
@@ -37,6 +37,6 @@ public interface AuthSessionRepository extends JpaRepository<AuthSession, UUID> 
                @Param("now") Instant now);
 
     @Modifying
-    @Query("update AuthSession s set s.revokedAt = :now, s.updatedAt = :now where s.id = :id and s.revokedAt is null")
+    @Query("update AuthSession s set s.revokedAt = :now, s.updatedAt = :now where s.authSessionId = :id and s.revokedAt is null")
     int revoke(@Param("id") UUID id, @Param("now") Instant now);
 }

@@ -25,7 +25,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class AuthSession {
     @Id
-    private UUID id;
+    @Column(name = "auth_session_id", nullable = false, updatable = false)
+    private UUID authSessionId;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false)
@@ -51,8 +52,8 @@ public class AuthSession {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
-    public AuthSession(UUID id, User user, String refreshHash, UUID currentJti, Instant expiresAt) {
-        this.id = id;
+    public AuthSession(UUID authSessionId, User user, String refreshHash, UUID currentJti, Instant expiresAt) {
+        this.authSessionId = authSessionId;
         this.user = user;
         this.refreshHash = refreshHash;
         this.currentJti = currentJti;

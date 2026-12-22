@@ -1,0 +1,5 @@
+ALTER TABLE users
+    ADD COLUMN role TEXT NOT NULL DEFAULT 'USER';
+
+ALTER TABLE users
+    ADD CONSTRAINT ck_users_role CHECK (role IN ('USER', 'ADMIN'));

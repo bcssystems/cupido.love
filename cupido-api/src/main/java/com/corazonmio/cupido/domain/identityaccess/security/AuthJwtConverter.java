@@ -14,6 +14,7 @@ import org.springframework.stereotype.Component;
 import com.corazonmio.cupido.domain.identityaccess.auth.AuthSessionRepository;
 import com.corazonmio.cupido.domain.identityaccess.auth.entity.AuthSession;
 import com.corazonmio.cupido.domain.identityaccess.user.enums.UserStatus;
+import com.corazonmio.cupido.domain.identityaccess.user.enums.UserRole;
 
 import lombok.RequiredArgsConstructor;
 
@@ -37,8 +38,10 @@ public class AuthJwtConverter implements Converter<Jwt, UsernamePasswordAuthenti
             throw new InvalidBearerTokenException("User is disabled");
         }
 
+        UserRole role = session.getUser().getRole();
         return UsernamePasswordAuthenticationToken.authenticated(
-                new AuthContext(userId, sessionId), jwt, List.of(new SimpleGrantedAuthority("ROLE_USER")));
+                new AuthContext(userId, sessionId), jwt,
+                List.of(new SimpleGrantedAuthority("ROLE_" + role.name())));
     }
 
     private UUID parseUuid(String value) {

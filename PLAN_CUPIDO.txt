@@ -646,6 +646,11 @@ Implementado:
 - La auditoria no almacena tokens, secretos ni respuestas de cuestionarios.
 - Restricciones SQL, indices y ddl-auto validate conservados.
 - CORS permite el encabezado X-XSRF-TOKEN requerido por CSRF.
+- Matching masivo optimizado con carga de perfiles y respuestas en bloque.
+- Resultados de matching persistidos en lotes de 500 para limitar memoria.
+- Rate limiter con limpieza y limite de ventanas para evitar crecimiento
+  indefinido en memoria.
+- Contexto completo validado después de limpiar artefactos de compilación.
 
 Migracion implementada:
 

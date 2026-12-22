@@ -6,7 +6,7 @@ import java.util.UUID;
 import org.hibernate.annotations.CreationTimestamp;
 
 import com.corazonmio.cantame.domain.user.entity.User;
-import com.corazonmio.cantame.domain.user.enums.OAuthProvider;
+import com.corazonmio.cantame.domain.oauth.enums.OAuthProvider;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

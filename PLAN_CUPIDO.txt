@@ -609,8 +609,8 @@ Endpoints implementados:
 - GET /api/v1/users/me/partner-pairs/{pairId}/score
 
 
-HARDENING Y PROTECCION DE DATOS
-===============================
+HARDENING Y PROTECCION DE DATOS [COMPLETADO]
+=============================================
 
 Reglas transversales para todas las fases:
 
@@ -634,11 +634,28 @@ Reglas transversales para todas las fases:
 - No modificar migraciones ya publicadas.
 - No crear chat ni almacenar mensajes.
 
+Implementado:
+
+- CSRF configurable y habilitado por defecto para autenticacion mediante
+  cookies, usando cookie XSRF no HttpOnly para el cliente web.
+- Cookies seguras configurables mediante COOKIE_SECURE y COOKIE_SAME_SITE.
+- Rate limiting configurable por IP para invitaciones, parejas, twins,
+  perfil y notificaciones.
+- Auditoria de cambios de perfil, invitaciones, vinculos de pareja y acciones
+  sobre twins.
+- La auditoria no almacena tokens, secretos ni respuestas de cuestionarios.
+- Restricciones SQL, indices y ddl-auto validate conservados.
+- CORS permite el encabezado X-XSRF-TOKEN requerido por CSRF.
+
+Migracion implementada:
+
+- V14__create_audit_events.sql
+
 
 ORDEN DE LOS SIGUIENTES COMMITS
 ===============================
 
-1. Add partner questionnaire experience
+1. Review production configuration and run migrations against a new database
 
 
 ESTILO DE COMMITS

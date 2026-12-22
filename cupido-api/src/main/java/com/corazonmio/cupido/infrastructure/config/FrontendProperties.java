@@ -14,5 +14,5 @@ public record FrontendProperties(
         @DefaultValue("/") String successPath,
         @DefaultValue("/signup") String signupPath,
         @DefaultValue("/login") String errorPath,
-        @DefaultValue("/serenata/{slug}") @Pattern(regexp = ".*\\{slug}.*") String serenadePath) {
+        @DefaultValue("/invite/{token}") @Pattern(regexp = ".*\\{token}.*") String invitationPath) {
 }

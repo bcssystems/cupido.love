@@ -11,7 +11,8 @@ import org.springframework.boot.persistence.autoconfigure.EntityScan;
         "com.corazonmio.cupido.domain.identityaccess",
         "com.corazonmio.cupido.domain.profile",
         "com.corazonmio.cupido.domain.event",
-        "com.corazonmio.cupido.domain.questionnaire"
+        "com.corazonmio.cupido.domain.questionnaire",
+        "com.corazonmio.cupido.domain.invitation"
 })
 public class CupidoApplication {
 

@@ -399,8 +399,8 @@ Implementado:
 La siguiente fase prioritaria es matching bidireccional.
 
 
-FASE 8 - MATCHING BIDIRECCIONAL
--------------------------------
+FASE 8 - MATCHING BIDIRECCIONAL [COMPLETADA]
+---------------------------------------------
 
 Calcular:
 
@@ -426,6 +426,29 @@ el resultado calculado para que sea inmutable despues de la liberacion.
 Commit sugerido:
 
 - Implement bidirectional twin matching
+
+Implementado:
+
+- Estrategia de scoring reemplazable mediante MatchingScoreStrategy.
+- Scores por personalidad, valores, intereses, expectativas romanticas,
+  estilo de vida y preferencias de citas.
+- Pesos aplicados: 25%, 25%, 20%, 15%, 10% y 5%.
+- Calculo de score A hacia B y B hacia A.
+- Score final como promedio de ambas direcciones.
+- Comparacion de respuestas por pregunta con soporte para escala, listas,
+  texto, booleanos y objetos JSON.
+- Solo participan usuarios con respuesta propia enviada.
+- Reutilizacion de la elegibilidad bidireccional antes de calcular.
+- Parejas canonicas para evitar duplicados.
+- Resultados persistidos como inmutables en sus scores.
+- No se expone un endpoint publico de candidatos.
+
+Migracion implementada:
+
+- V10__create_matching_results.sql
+
+El resultado queda en estado CALCULATED y preparado para la siguiente fase:
+liberacion programada de twins.
 
 
 FASE 9 - LIBERACION DE TWINS
@@ -528,9 +551,8 @@ Reglas transversales para todas las fases:
 ORDEN DE LOS SIGUIENTES COMMITS
 ===============================
 
-1. Implement bidirectional twin matching
-2. Add scheduled twin release process
-3. Implement optional Instagram sharing for twins
+1. Add scheduled twin release process
+2. Implement optional Instagram sharing for twins
 
 
 ESTILO DE COMMITS

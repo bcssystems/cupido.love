@@ -5,6 +5,7 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -22,6 +23,7 @@ import com.corazonmio.cupido.domain.matching.exception.InvalidMatchingException;
 import com.corazonmio.cupido.domain.matching.eligibility.MatchingEligibilityService;
 import com.corazonmio.cupido.domain.profile.ProfileRepository;
 import com.corazonmio.cupido.domain.profile.entity.UserProfile;
+import com.corazonmio.cupido.infrastructure.config.MatchingProperties;
 import com.corazonmio.cupido.domain.questionnaire.response.QuestionnaireSubmissionRepository;
 import com.corazonmio.cupido.domain.questionnaire.response.entity.QuestionnaireAnswer;
 import com.corazonmio.cupido.domain.questionnaire.response.entity.QuestionnaireSubmission;
@@ -42,6 +44,7 @@ public class MatchingServiceImpl implements MatchingService {
     private final MatchingEligibilityService eligibilityService;
     private final MatchingScoreStrategy scoreStrategy;
     private final ObjectMapper objectMapper;
+    private final MatchingProperties matchingProperties;
 
     @Override
     @Transactional
@@ -79,20 +82,30 @@ public class MatchingServiceImpl implements MatchingService {
         Set<String> existingPairs = new HashSet<>();
         matchingResultRepository.findPairIdsByCampaignId(campaignId).forEach(pair ->
                 existingPairs.add(pairKey(pair.getFirstUserId(), pair.getSecondUserId())));
+        Map<String, List<UUID>> answerIndex = buildAnswerIndex(participants);
+        Map<com.corazonmio.cupido.domain.profile.enums.GenderIdentity, List<UUID>> genderIndex =
+                buildGenderIndex(participantIds, profiles);
         List<MatchingResult> newResults = new java.util.ArrayList<>();
         int calculated = 0;
-        for (int first = 0; first < participantIds.size(); first++) {
-            for (int second = first + 1; second < participantIds.size(); second++) {
-                UUID firstId = participantIds.get(first);
-                UUID secondId = participantIds.get(second);
+        for (UUID firstId : participantIds) {
+            UserProfile firstProfile = profiles.get(firstId);
+            if (firstProfile == null) continue;
+            Set<UUID> candidates = findCandidates(firstId, firstProfile, participants.get(firstId),
+                    profiles, answerIndex, genderIndex, referenceDate);
+            for (UUID secondId : candidates) {
                 if (existingPairs.contains(pairKey(firstId, secondId))) continue;
-                UserProfile firstProfile = profiles.get(firstId);
                 UserProfile secondProfile = profiles.get(secondId);
-                if (firstProfile == null || secondProfile == null) continue;
+                if (secondProfile == null) continue;
                 var eligibility = eligibilityService.evaluate(firstProfile, secondProfile, referenceDate);
                 if (!eligibility.eligible()) continue;
-                newResults.add(buildResult(campaign, firstProfile, secondProfile,
-                        participants.get(firstId), participants.get(secondId)));
+                UUID canonicalFirst = firstId.compareTo(secondId) < 0 ? firstId : secondId;
+                UUID canonicalSecond = firstId.compareTo(secondId) < 0 ? secondId : firstId;
+                if (!existingPairs.add(pairKey(canonicalFirst, canonicalSecond))) continue;
+                MatchingParticipant firstParticipant = participants.get(canonicalFirst);
+                MatchingParticipant secondParticipant = participants.get(canonicalSecond);
+                newResults.add(buildResult(campaign,
+                        profiles.get(canonicalFirst), profiles.get(canonicalSecond),
+                        firstParticipant, secondParticipant));
                 calculated++;
                 if (newResults.size() >= RESULT_BATCH_SIZE) {
                     matchingResultRepository.saveAll(newResults);
@@ -103,6 +116,76 @@ public class MatchingServiceImpl implements MatchingService {
         matchingResultRepository.saveAll(newResults);
         return calculated;
     }
+
+    private Set<UUID> findCandidates(UUID firstId, UserProfile firstProfile,
+            MatchingParticipant firstParticipant, Map<UUID, UserProfile> profiles,
+            Map<String, List<UUID>> answerIndex,
+            Map<com.corazonmio.cupido.domain.profile.enums.GenderIdentity, List<UUID>> genderIndex,
+            LocalDate referenceDate) {
+        Set<UUID> candidates = new LinkedHashSet<>();
+        int maxCandidates = matchingProperties.maxCandidatesPerUser();
+        int maxInspected = maxCandidates * 10;
+        int inspected = 0;
+
+        for (Map.Entry<UUID, MatchingAnswer> answer : firstParticipant.answers().entrySet()) {
+            List<UUID> indexed = answerIndex.get(answerKey(answer.getKey(), answer.getValue().value()));
+            if (indexed == null) continue;
+            for (UUID candidateId : indexed) {
+                if (candidateId.equals(firstId)) continue;
+                if (++inspected > maxInspected) break;
+                if (isEligible(firstId, firstProfile, candidateId, profiles, referenceDate)) {
+                    candidates.add(candidateId);
+                }
+                if (candidates.size() >= maxCandidates) return candidates;
+            }
+            if (inspected > maxInspected) break;
+        }
+
+        int fallbackLimit = maxCandidates * 20;
+        inspected = 0;
+        for (var preferredGender : firstProfile.getPreferredGenders()) {
+            for (UUID candidateId : genderIndex.getOrDefault(preferredGender, List.of())) {
+                if (candidateId.equals(firstId) || candidates.contains(candidateId)) continue;
+                if (++inspected > fallbackLimit) return candidates;
+                if (isEligible(firstId, firstProfile, candidateId, profiles, referenceDate)) {
+                    candidates.add(candidateId);
+                }
+                if (candidates.size() >= maxCandidates) return candidates;
+            }
+        }
+        return candidates;
+    }
+
+    private boolean isEligible(UUID firstId, UserProfile firstProfile, UUID candidateId,
+            Map<UUID, UserProfile> profiles, LocalDate referenceDate) {
+        UserProfile candidate = profiles.get(candidateId);
+        return candidate != null && !candidate.getUser().getUserId().equals(firstId)
+                && eligibilityService.evaluate(firstProfile, candidate, referenceDate).eligible();
+    }
+
+    private Map<String, List<UUID>> buildAnswerIndex(Map<UUID, MatchingParticipant> participants) {
+        Map<String, List<UUID>> index = new HashMap<>();
+        participants.forEach((userId, participant) -> participant.answers().forEach((questionId, answer) ->
+                index.computeIfAbsent(answerKey(questionId, answer.value()), ignored -> new java.util.ArrayList<>())
+                        .add(userId)));
+        return index;
+    }
+
+    private Map<com.corazonmio.cupido.domain.profile.enums.GenderIdentity, List<UUID>> buildGenderIndex(
+            List<UUID> participantIds, Map<UUID, UserProfile> profiles) {
+        Map<com.corazonmio.cupido.domain.profile.enums.GenderIdentity, List<UUID>> index = new HashMap<>();
+        for (UUID userId : participantIds) {
+            UserProfile profile = profiles.get(userId);
+            if (profile != null) index.computeIfAbsent(profile.getGenderIdentity(), ignored -> new java.util.ArrayList<>())
+                    .add(userId);
+        }
+        return index;
+    }
+
+    private String answerKey(UUID questionId, com.fasterxml.jackson.databind.JsonNode value) {
+        return questionId + ":" + value.toString();
+    }
+
 
     private MatchingResult calculateCanonicalPair(UUID campaignId, UUID firstUserId, UUID secondUserId,
             LocalDate referenceDate) {

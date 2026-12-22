@@ -169,8 +169,8 @@ Commit principal:
 PROXIMA IMPLEMENTACION
 ======================
 
-FASE 3 - BANCO DE PREGUNTAS [SIGUIENTE]
----------------------------------------
+FASE 3 - BANCO DE PREGUNTAS [COMPLETADA]
+-----------------------------------------
 
 Objetivo: crear preguntas flexibles y asociarlas a campanas sin agregar
 columnas fijas en users o user_profiles.
@@ -179,12 +179,11 @@ Modulos previstos:
 
 - domain/questionnaire.
 
-Entidades previstas:
+Entidades implementadas:
 
 - Question.
 - QuestionOption.
 - CampaignQuestion.
-- QuestionAnswer.
 
 Tipos iniciales:
 
@@ -215,9 +214,19 @@ Requisitos de seguridad:
 
 Commits sugeridos:
 
-- Add questionnaire domain model
-- Add campaign question configuration
-- Add questionnaire validation rules
+- Add campaign questionnaire domain and administration
+
+Migracion implementada:
+
+- V7__create_questionnaire_schema.sql
+
+Endpoints implementados:
+
+- GET /api/v1/campaigns/{campaignSlug}/questions
+- POST /api/v1/admin/questions
+- POST /api/v1/admin/campaigns/{campaignId}/questions/{questionId}
+
+La siguiente fase prioritaria es Google Places, seguida de invitaciones.
 
 
 FASE 4 - UBICACIONES CON GOOGLE PLACES
@@ -447,16 +456,13 @@ Reglas transversales para todas las fases:
 ORDEN DE LOS SIGUIENTES COMMITS
 ===============================
 
-1. Add questionnaire domain model
-2. Add campaign question configuration
-3. Add questionnaire validation rules
-4. Add Google Places question support
-5. Implement friend invitation links
-6. Add questionnaire response storage
-7. Add age eligibility rules for matching
-8. Implement bidirectional twin matching
-9. Add scheduled twin release process
-10. Implement optional Instagram sharing for twins
+1. Add Google Places question support
+2. Implement friend invitation links
+3. Add questionnaire response storage
+4. Add age eligibility rules for matching
+5. Implement bidirectional twin matching
+6. Add scheduled twin release process
+7. Implement optional Instagram sharing for twins
 
 
 ESTILO DE COMMITS

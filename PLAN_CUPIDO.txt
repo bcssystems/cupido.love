@@ -226,11 +226,12 @@ Endpoints implementados:
 - POST /api/v1/admin/questions
 - POST /api/v1/admin/campaigns/{campaignId}/questions/{questionId}
 
-La siguiente fase prioritaria es Google Places, seguida de invitaciones.
+La siguiente fase prioritaria es invitaciones, seguida de almacenamiento de
+respuestas.
 
 
-FASE 4 - UBICACIONES CON GOOGLE PLACES
---------------------------------------
+FASE 4 - UBICACIONES CON GOOGLE PLACES [COMPLETADA]
+----------------------------------------------------
 
 Para preguntas de lugar se guardara:
 
@@ -242,9 +243,19 @@ Para preguntas de lugar se guardara:
 La API key de Google Maps/Places debe tener restricciones por dominio,
 aplicacion y APIs permitidas. No se guardaran ubicaciones privadas innecesarias.
 
-Commit sugerido:
+Implementado:
 
-- Add Google Places question support
+- GooglePlacesProperties con variable GOOGLE_MAPS_API_KEY.
+- Cliente backend para Google Places API v1.
+- Field mask limitado a id, nombre, direccion y coordenadas.
+- Validacion de Google Place ID.
+- Respuesta reducida a datos publicos del establecimiento.
+- Error controlado cuando la API no esta configurada o falla.
+- Endpoint autenticado GET /api/v1/places/{placeId}.
+
+Commit publicado:
+
+- Add Google Places lookup support
 
 
 FASE 5 - INVITACIONES DE AMIGOS
@@ -456,13 +467,12 @@ Reglas transversales para todas las fases:
 ORDEN DE LOS SIGUIENTES COMMITS
 ===============================
 
-1. Add Google Places question support
-2. Implement friend invitation links
-3. Add questionnaire response storage
-4. Add age eligibility rules for matching
-5. Implement bidirectional twin matching
-6. Add scheduled twin release process
-7. Implement optional Instagram sharing for twins
+1. Implement friend invitation links
+2. Add questionnaire response storage
+3. Add age eligibility rules for matching
+4. Implement bidirectional twin matching
+5. Add scheduled twin release process
+6. Implement optional Instagram sharing for twins
 
 
 ESTILO DE COMMITS

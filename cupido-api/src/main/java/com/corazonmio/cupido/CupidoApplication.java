@@ -7,7 +7,10 @@ import org.springframework.boot.persistence.autoconfigure.EntityScan;
 
 @SpringBootApplication
 @ConfigurationPropertiesScan
-@EntityScan(basePackages = "com.corazonmio.cupido.domain.identityaccess")
+@EntityScan(basePackages = {
+        "com.corazonmio.cupido.domain.identityaccess",
+        "com.corazonmio.cupido.domain.profile"
+})
 public class CupidoApplication {
 
 	public static void main(String[] args) {

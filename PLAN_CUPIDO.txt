@@ -484,8 +484,8 @@ La siguiente fase prioritaria es informacion publica autorizada e Instagram
 opcional.
 
 
-FASE 10 - INFORMACION PUBLICA E INSTAGRAM
------------------------------------------
+FASE 10 - INFORMACION PUBLICA E INSTAGRAM [COMPLETADA]
+-------------------------------------------------------
 
 Despues de liberar un twin:
 
@@ -500,6 +500,31 @@ No se implementara chat, mensajeria ni solicitudes de conversacion.
 Commit sugerido:
 
 - Implement optional Instagram sharing for twins
+
+Implementado:
+
+- Endpoint privado para consultar unicamente twins liberados.
+- Informacion limitada a nombre, ubicacion, genero y score del match.
+- Instagram compartido solo con consentimiento y visibilidad activa de ambas
+  personas.
+- Bloqueo idempotente de la otra persona.
+- Reporte con motivo y limite de un reporte por usuario y match.
+- Valoracion de 1 a 5, actualizable por el usuario.
+- Los bloqueos ocultan el twin en ambas direcciones.
+- No se implementaron chat, mensajes ni solicitudes de conversacion.
+
+Migracion implementada:
+
+- V11__create_twin_interactions.sql
+
+Endpoints implementados:
+
+- GET /api/v1/users/me/campaigns/{campaignId}/twins
+- POST /api/v1/users/me/twins/{matchId}/block
+- POST /api/v1/users/me/twins/{matchId}/report
+- PUT /api/v1/users/me/twins/{matchId}/rating
+
+La siguiente fase prioritaria es notificaciones de eventos.
 
 
 FASE 11 - NOTIFICACIONES DE EVENTOS
@@ -564,7 +589,7 @@ Reglas transversales para todas las fases:
 ORDEN DE LOS SIGUIENTES COMMITS
 ===============================
 
-1. Implement optional Instagram sharing for twins
+1. Add twin event notification system
 
 
 ESTILO DE COMMITS

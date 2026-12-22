@@ -29,6 +29,9 @@ public class Season {
     @Column(name = "starts_at", nullable = false)
     private Instant startsAt;
 
-    @Column(name = "ends_at", nullable = false)
-    private Instant endsAt;
+    @Column(name = "receiving_ends_at", nullable = false)
+    private Instant receivingEndsAt;
+
+    @Column(name = "opens_at", nullable = false)
+    private Instant opensAt;
 }

@@ -5,11 +5,14 @@ import java.util.UUID;
 
 import org.hibernate.annotations.CreationTimestamp;
 
+import com.corazonmio.cantame.domain.serenata.dedication.enums.DedicationStatus;
 import com.corazonmio.cantame.domain.serenata.serenade.entity.Serenade;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -45,6 +48,10 @@ public class Dedication {
 
     @Column(updatable = false)
     private String message;
+
+    @Column(nullable = false, name= "dedication_status")
+    @Enumerated(EnumType.STRING)
+    private DedicationStatus dedicationStatus = DedicationStatus.VISIBLE;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)

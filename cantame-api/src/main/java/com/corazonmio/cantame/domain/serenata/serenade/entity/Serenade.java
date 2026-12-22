@@ -54,7 +54,7 @@ public class Serenade {
 
     @Column(nullable = false, name= "serenade_status")
     @Enumerated(EnumType.STRING)
-    private SerenadeStatus serenadeStatus = SerenadeStatus.ACTIVE;
+    private SerenadeStatus serenadeStatus = SerenadeStatus.RECEIVING;
 
     @Column(name = "created_at", nullable = false)
     @CreationTimestamp

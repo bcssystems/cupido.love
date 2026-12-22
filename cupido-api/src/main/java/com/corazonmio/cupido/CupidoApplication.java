@@ -17,7 +17,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
         "com.corazonmio.cupido.domain.invitation",
         "com.corazonmio.cupido.domain.questionnaire.response",
         "com.corazonmio.cupido.domain.matching",
-        "com.corazonmio.cupido.domain.notification"
+        "com.corazonmio.cupido.domain.notification",
+        "com.corazonmio.cupido.domain.partner"
 })
 public class CupidoApplication {
 

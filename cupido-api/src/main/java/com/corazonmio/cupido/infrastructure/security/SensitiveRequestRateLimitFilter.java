@@ -1,9 +1,9 @@
 package com.corazonmio.cupido.infrastructure.security;
 
 import java.io.IOException;
-import java.time.Instant;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
@@ -21,8 +21,10 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class SensitiveRequestRateLimitFilter extends OncePerRequestFilter {
     private static final long WINDOW_MILLIS = 60_000L;
+    private static final int MAX_TRACKED_WINDOWS = 100_000;
     private final RateLimitProperties properties;
     private final Map<String, Window> windows = new ConcurrentHashMap<>();
+    private final AtomicLong operations = new AtomicLong();
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
@@ -34,6 +36,10 @@ public class SensitiveRequestRateLimitFilter extends OncePerRequestFilter {
         }
         String key = category + ":" + request.getRemoteAddr();
         long now = System.currentTimeMillis();
+        if (operations.incrementAndGet() % 1000 == 0) {
+            windows.entrySet().removeIf(entry -> now - entry.getValue().startedAt() >= WINDOW_MILLIS);
+            if (windows.size() > MAX_TRACKED_WINDOWS) windows.clear();
+        }
         Window window = windows.compute(key, (ignored, current) -> {
             if (current == null || now - current.startedAt() >= WINDOW_MILLIS) return new Window(now, 1);
             return new Window(current.startedAt(), current.requests() + 1);

@@ -2,6 +2,7 @@ package com.corazonmio.cupido.domain.matching.eligibility;
 
 import java.time.LocalDate;
 import java.time.Period;
+import java.util.Locale;
 
 import org.springframework.stereotype.Service;
 
@@ -61,7 +62,7 @@ public class MatchingEligibilityServiceImpl implements MatchingEligibilityServic
     }
 
     private String normalize(String value) {
-        return value == null ? "" : value.trim().toLowerCase();
+        return value == null ? "" : value.trim().toLowerCase(Locale.ROOT);
     }
 
     private int ageAt(java.time.LocalDate birthDate, LocalDate referenceDate) {

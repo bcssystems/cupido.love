@@ -5,6 +5,9 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 import org.springframework.boot.persistence.autoconfigure.EntityScan;
 import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.context.annotation.Bean;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 @SpringBootApplication
 @EnableScheduling
@@ -22,6 +25,11 @@ import org.springframework.scheduling.annotation.EnableScheduling;
         "com.corazonmio.cupido.domain.audit"
 })
 public class CupidoApplication {
+
+    @Bean
+    ObjectMapper questionnaireObjectMapper() {
+        return new ObjectMapper();
+    }
 
 	public static void main(String[] args) {
 		SpringApplication.run(CupidoApplication.class, args);

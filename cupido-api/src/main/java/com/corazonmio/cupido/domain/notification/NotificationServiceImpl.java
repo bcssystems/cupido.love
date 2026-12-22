@@ -4,12 +4,12 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.corazonmio.cupido.domain.event.campaign.entity.Campaign;
-import com.corazonmio.cupido.domain.identityaccess.user.UserService;
+import com.corazonmio.cupido.domain.identityaccess.user.UserRepository;
+import com.corazonmio.cupido.domain.identityaccess.user.entity.User;
 import com.corazonmio.cupido.domain.matching.entity.MatchingResult;
 import com.corazonmio.cupido.domain.notification.dto.response.NotificationResponse;
 import com.corazonmio.cupido.domain.notification.entity.CupidoNotification;
@@ -17,7 +17,6 @@ import com.corazonmio.cupido.domain.notification.enums.NotificationType;
 import com.corazonmio.cupido.domain.questionnaire.response.QuestionnaireSubmissionRepository;
 import com.corazonmio.cupido.domain.questionnaire.response.enums.ResponseSource;
 import com.corazonmio.cupido.domain.questionnaire.response.enums.ResponseStatus;
-import com.corazonmio.cupido.shared.exception.AppException;
 
 import lombok.RequiredArgsConstructor;
 
@@ -25,7 +24,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class NotificationServiceImpl implements NotificationService {
     private final CupidoNotificationRepository notificationRepository;
-    private final UserService userService;
+    private final UserRepository userRepository;
     private final QuestionnaireSubmissionRepository submissionRepository;
 
     @Override
@@ -47,12 +46,13 @@ public class NotificationServiceImpl implements NotificationService {
     @Override
     @Transactional
     public void notifyTwinReleased(MatchingResult match) {
-        create(match.getFirstUser().getUserId(), NotificationType.TWIN_RELEASED,
-                "Tu twin ha sido liberado", "Ya puedes consultar la información autorizada de tu twin.",
-                match.getCampaign().getCampaignId(), match.getMatchId());
-        create(match.getSecondUser().getUserId(), NotificationType.TWIN_RELEASED,
-                "Tu twin ha sido liberado", "Ya puedes consultar la información autorizada de tu twin.",
-                match.getCampaign().getCampaignId(), match.getMatchId());
+        notificationRepository.saveAll(List.of(
+                create(match.getFirstUser(), NotificationType.TWIN_RELEASED,
+                        "Tu twin ha sido liberado", "Ya puedes consultar la información autorizada de tu twin.",
+                        match.getCampaign().getCampaignId(), match.getMatchId()),
+                create(match.getSecondUser(), NotificationType.TWIN_RELEASED,
+                        "Tu twin ha sido liberado", "Ya puedes consultar la información autorizada de tu twin.",
+                        match.getCampaign().getCampaignId(), match.getMatchId())));
     }
 
     @Override
@@ -60,23 +60,26 @@ public class NotificationServiceImpl implements NotificationService {
     public void notifyMatchRated(MatchingResult match, UUID raterId, short rating) {
         UUID recipientId = match.getFirstUser().getUserId().equals(raterId)
                 ? match.getSecondUser().getUserId() : match.getFirstUser().getUserId();
-        create(recipientId, NotificationType.MATCH_RATED, "Tu match fue valorado",
-                "Tu twin ha valorado el match con " + rating + " de 5.",
-                match.getCampaign().getCampaignId(), match.getMatchId());
+        notificationRepository.save(create(userRepository.getReferenceById(recipientId), NotificationType.MATCH_RATED,
+                "Tu match fue valorado", "Tu twin ha valorado el match con " + rating + " de 5.",
+                match.getCampaign().getCampaignId(), match.getMatchId()));
     }
 
     @Override
     @Transactional
     public void notifyCampaignChanged(Campaign campaign, String changeDescription) {
-        submissionRepository.findDistinctTargetUser_UserIdByCampaign_CampaignIdAndSourceAndStatus(
+        List<CupidoNotification> notifications = submissionRepository
+                .findDistinctTargetUser_UserIdByCampaign_CampaignIdAndSourceAndStatus(
                         campaign.getCampaignId(), ResponseSource.SELF, ResponseStatus.SUBMITTED)
-                .forEach(userId -> create(userId, NotificationType.CAMPAIGN_CHANGED,
-                        "La campaña ha cambiado", changeDescription, campaign.getCampaignId(), null));
+                .stream()
+                .map(userId -> create(userRepository.getReferenceById(userId), NotificationType.CAMPAIGN_CHANGED,
+                        "La campaña ha cambiado", changeDescription, campaign.getCampaignId(), null))
+                .toList();
+        notificationRepository.saveAll(notifications);
     }
 
-    private void create(UUID userId, NotificationType type, String title, String body,
+    private CupidoNotification create(User user, NotificationType type, String title, String body,
             UUID campaignId, UUID matchId) {
-        notificationRepository.save(new CupidoNotification(
-                userService.getUserByIdOrThrow(userId), type, title, body, campaignId, matchId));
+        return new CupidoNotification(user, type, title, body, campaignId, matchId);
     }
 }

@@ -14,6 +14,7 @@ import com.corazonmio.cupido.domain.matching.entity.MatchingResult;
 import com.corazonmio.cupido.domain.matching.enums.MatchingResultStatus;
 import com.corazonmio.cupido.domain.matching.interaction.dto.request.RateTwinRequest;
 import com.corazonmio.cupido.domain.matching.interaction.exception.TwinInteractionException;
+import com.corazonmio.cupido.domain.notification.NotificationService;
 import com.corazonmio.cupido.domain.profile.ProfileRepository;
 import com.corazonmio.cupido.domain.profile.entity.UserProfile;
 
@@ -28,6 +29,7 @@ public class TwinInteractionServiceImpl implements TwinInteractionService {
     private final UserBlockRepository userBlockRepository;
     private final TwinReportRepository twinReportRepository;
     private final TwinRatingRepository twinRatingRepository;
+    private final NotificationService notificationService;
 
     @Override
     @Transactional(readOnly = true)
@@ -71,6 +73,7 @@ public class TwinInteractionServiceImpl implements TwinInteractionService {
         if (existing.isPresent()) existing.get().update(rating);
         else twinRatingRepository.save(new com.corazonmio.cupido.domain.matching.interaction.entity.TwinRating(
                 match, userService.getUserByIdOrThrow(userId), rating));
+        notificationService.notifyMatchRated(match, userId, rating);
     }
 
     private TwinResponse toResponse(MatchingResult match, UUID userId, UserProfile ownProfile) {

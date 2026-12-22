@@ -14,6 +14,7 @@ import com.corazonmio.cupido.domain.event.campaign.exception.CampaignNotFoundExc
 import com.corazonmio.cupido.domain.event.campaign.exception.InvalidCampaignException;
 import com.corazonmio.cupido.domain.event.campaign.record.CreateCampaignCommand;
 import com.corazonmio.cupido.domain.event.campaign.record.UpdateCampaignCommand;
+import com.corazonmio.cupido.domain.notification.NotificationService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -21,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class CampaignServiceImpl implements CampaignService {
     private final CampaignRepository campaignRepository;
+    private final NotificationService notificationService;
 
     @Override
     @Transactional
@@ -47,6 +49,7 @@ public class CampaignServiceImpl implements CampaignService {
                 command.matchingClosesAt(), command.twinsReleaseAt(), command.timezone());
         campaign.update(command.name().trim(), command.startsAt(), command.registrationEndsAt(),
                 command.matchingClosesAt(), command.twinsReleaseAt(), command.timezone().trim());
+        notificationService.notifyCampaignChanged(campaign, "Se actualizaron los datos importantes de la campaña.");
         return campaign;
     }
 
@@ -73,6 +76,8 @@ public class CampaignServiceImpl implements CampaignService {
     public Campaign transition(UUID campaignId, CampaignStatus target) {
         Campaign campaign = getById(campaignId);
         campaign.transitionTo(target);
+        notificationService.notifyCampaignChanged(campaign,
+                "El estado de la campaña cambió a " + target.name() + ".");
         return campaign;
     }
 

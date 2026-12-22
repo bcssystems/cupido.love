@@ -15,6 +15,7 @@ import com.corazonmio.cupido.domain.event.campaign.enums.CampaignStatus;
 import com.corazonmio.cupido.domain.event.campaign.exception.CampaignNotFoundException;
 import com.corazonmio.cupido.domain.matching.entity.MatchingResult;
 import com.corazonmio.cupido.domain.matching.enums.MatchingResultStatus;
+import com.corazonmio.cupido.domain.notification.NotificationService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -23,6 +24,7 @@ import lombok.RequiredArgsConstructor;
 public class TwinReleaseServiceImpl implements TwinReleaseService {
     private final CampaignRepository campaignRepository;
     private final MatchingResultRepository matchingResultRepository;
+    private final NotificationService notificationService;
 
     @Override
     @Transactional
@@ -43,11 +45,13 @@ public class TwinReleaseServiceImpl implements TwinReleaseService {
             UUID secondUserId = result.getSecondUser().getUserId();
             if (assignedUsers.contains(firstUserId) || assignedUsers.contains(secondUserId)) continue;
             result.release(now);
+            notificationService.notifyTwinReleased(result);
             assignedUsers.add(firstUserId);
             assignedUsers.add(secondUserId);
             released++;
         }
         campaign.transitionTo(CampaignStatus.RELEASED);
+        notificationService.notifyCampaignChanged(campaign, "La campaña ha sido liberada.");
         return released;
     }
 

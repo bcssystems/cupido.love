@@ -226,8 +226,7 @@ Endpoints implementados:
 - POST /api/v1/admin/questions
 - POST /api/v1/admin/campaigns/{campaignId}/questions/{questionId}
 
-La siguiente fase prioritaria es invitaciones, seguida de almacenamiento de
-respuestas.
+La siguiente fase prioritaria es almacenamiento de respuestas.
 
 
 FASE 4 - UBICACIONES CON GOOGLE PLACES [COMPLETADA]
@@ -258,8 +257,8 @@ Commit publicado:
 - Add Google Places lookup support
 
 
-FASE 5 - INVITACIONES DE AMIGOS
--------------------------------
+FASE 5 - INVITACIONES DE AMIGOS [COMPLETADA]
+---------------------------------------------
 
 Crear enlaces del tipo:
 
@@ -281,6 +280,29 @@ Controles obligatorios:
 Commit sugerido:
 
 - Implement friend invitation links
+
+Implementado:
+
+- Tokens criptograficamente seguros con SecureRandom.
+- Solo se almacena el hash SHA-256 del token.
+- Expiracion y revocacion de invitaciones.
+- Limite de respuestas por invitacion.
+- Validacion de campana OPEN.
+- Validacion de expiracion contra el cierre de registros.
+- Endpoints privados para crear, listar y revocar.
+- Preview publico sin exponer email ni datos sensibles.
+- URL de invitacion configurable desde FRONTEND_INVITATION_PATH.
+
+Migracion implementada:
+
+- V8__create_invitations.sql
+
+Endpoints implementados:
+
+- POST /api/v1/users/me/invitations
+- GET /api/v1/users/me/invitations
+- DELETE /api/v1/users/me/invitations/{invitationId}
+- GET /api/v1/invitations/{token}
 
 
 FASE 6 - RESPUESTAS SOBRE EL USUARIO
@@ -467,12 +489,11 @@ Reglas transversales para todas las fases:
 ORDEN DE LOS SIGUIENTES COMMITS
 ===============================
 
-1. Implement friend invitation links
-2. Add questionnaire response storage
-3. Add age eligibility rules for matching
-4. Implement bidirectional twin matching
-5. Add scheduled twin release process
-6. Implement optional Instagram sharing for twins
+1. Add questionnaire response storage
+2. Add age eligibility rules for matching
+3. Implement bidirectional twin matching
+4. Add scheduled twin release process
+5. Implement optional Instagram sharing for twins
 
 
 ESTILO DE COMMITS

@@ -1,0 +1,18 @@
+package com.corazonmio.cupido.infrastructure.config;
+
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.bind.DefaultValue;
+import org.springframework.validation.annotation.Validated;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+
+@Validated
+@ConfigurationProperties(prefix = "app.frontend")
+public record FrontendProperties(
+        @NotBlank String baseUrl,
+        @DefaultValue("/") String successPath,
+        @DefaultValue("/signup") String signupPath,
+        @DefaultValue("/login") String errorPath,
+        @DefaultValue("/serenata/{slug}") @Pattern(regexp = ".*\\{slug}.*") String serenadePath) {
+}

@@ -648,6 +648,10 @@ Implementado:
 - CORS permite el encabezado X-XSRF-TOKEN requerido por CSRF.
 - Matching masivo optimizado con carga de perfiles y respuestas en bloque.
 - Resultados de matching persistidos en lotes de 500 para limitar memoria.
+- Generacion de candidatos acotada por usuario mediante indices de respuestas
+  y genero, configurable con MATCHING_MAX_CANDIDATES_PER_USER.
+- El matching masivo evita recorrer todas las combinaciones posibles y pasa a
+  una complejidad aproximada O(n * K * q), donde K es el limite de candidatos.
 - Rate limiter con limpieza y limite de ventanas para evitar crecimiento
   indefinido en memoria.
 - Contexto completo validado después de limpiar artefactos de compilación.

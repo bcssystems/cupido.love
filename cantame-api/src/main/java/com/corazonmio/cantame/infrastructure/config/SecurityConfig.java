@@ -11,16 +11,36 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import com.corazonmio.cantame.domain.identityaccess.security.AuthJwtConverter;
+import com.corazonmio.cantame.domain.identityaccess.security.CookieBearerTokenResolver;
+import com.corazonmio.cantame.domain.identityaccess.token.TokenService;
+import com.corazonmio.cantame.infrastructure.http.RestAuthenticationEntryPoint;
+
 @Configuration
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain filterChain(HttpSecurity http,
+            TokenService tokenService,
+            CookieBearerTokenResolver tokenResolver,
+            AuthJwtConverter jwtConverter,
+            RestAuthenticationEntryPoint entryPoint) throws Exception {
         return http
             .cors(Customizer.withDefaults())
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/api/v1/auth/**", "/oauth2/**", "/login/oauth2/**").permitAll()
                 .anyRequest().authenticated())
+            .oauth2ResourceServer(oauth -> oauth
+                .bearerTokenResolver(tokenResolver)
+                .authenticationEntryPoint(entryPoint)
+                .accessDeniedHandler(entryPoint)
+                .jwt(jwt -> jwt
+                    .decoder(tokenService.accessDecoder())
+                    .jwtAuthenticationConverter(jwtConverter)))
+            .exceptionHandling(ex -> ex
+                .authenticationEntryPoint(entryPoint)
+                .accessDeniedHandler(entryPoint))
             .build();
     }
 

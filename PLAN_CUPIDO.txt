@@ -305,8 +305,8 @@ Endpoints implementados:
 - GET /api/v1/invitations/{token}
 
 
-FASE 6 - RESPUESTAS SOBRE EL USUARIO
--------------------------------------
+FASE 6 - RESPUESTAS SOBRE EL USUARIO [COMPLETADA]
+--------------------------------------------------
 
 Separar claramente:
 
@@ -322,6 +322,30 @@ La identidad de quien respondio no debe revelarse automaticamente al usuario.
 Commit sugerido:
 
 - Add questionnaire response storage
+
+Implementado:
+
+- Respuestas propias y respuestas de amigos.
+- Fuente SELF o FRIEND.
+- Estado de envio y fecha de registro.
+- Respuestas asociadas a campana y pregunta.
+- Valores almacenados como JSONB para soportar todos los tipos.
+- Validacion por tipo: opciones, escala, texto y lugares.
+- Lugares normalizados mediante Google Places.
+- Respuestas propias unicas por usuario y campana.
+- Incremento atomico del limite de respuestas de la invitacion.
+- No se exponen las respuestas mediante endpoints publicos.
+
+Migracion implementada:
+
+- V9__create_questionnaire_responses.sql
+
+Endpoints implementados:
+
+- POST /api/v1/invitations/{token}/responses
+- POST /api/v1/users/me/campaigns/{campaignId}/responses
+
+La siguiente fase prioritaria es elegibilidad y reglas de edad.
 
 
 FASE 7 - ELEGIBILIDAD Y REGLAS DE EDAD
@@ -489,11 +513,10 @@ Reglas transversales para todas las fases:
 ORDEN DE LOS SIGUIENTES COMMITS
 ===============================
 
-1. Add questionnaire response storage
-2. Add age eligibility rules for matching
-3. Implement bidirectional twin matching
-4. Add scheduled twin release process
-5. Implement optional Instagram sharing for twins
+1. Add age eligibility rules for matching
+2. Implement bidirectional twin matching
+3. Add scheduled twin release process
+4. Implement optional Instagram sharing for twins
 
 
 ESTILO DE COMMITS

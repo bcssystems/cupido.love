@@ -1,48 +1,50 @@
 PLAN DE DESARROLLO - CUPIDO
 ===========================
 
-Objetivo
+OBJETIVO
 --------
-Construir una plataforma social para San Valentin en la que los usuarios puedan
-registrarse, invitar amigos para responder preguntas sobre ellos y encontrar un
-twin compatible mediante matching bidireccional. La interaccion posterior se
-limitara a compartir informacion publica e Instagram de forma voluntaria.
+Construir una plataforma social para San Valentin donde los usuarios puedan
+registrarse, completar su perfil, invitar amigos a responder preguntas sobre
+ellos y obtener un twin mediante matching bidireccional.
 
-La plataforma tambien tendra una dinamica independiente para personas con
-pareja, enfocada en descubrir quien conoce mejor al otro.
+La interaccion entre twins no incluira chat ni mensajeria. Solo se podra
+mostrar informacion publica autorizada, compartir Instagram voluntariamente,
+calificar el match, bloquear y reportar.
 
 
-ESTADO ACTUAL
--------------
+ESTADO TECNICO ACTUAL
+---------------------
 
 - Backend: Spring Boot 4.2.1.
 - Java: 21.
 - Build: Maven.
-- Base de datos: PostgreSQL.
+- Base de datos: PostgreSQL 17.
 - Migraciones: Flyway.
-- Autenticacion: JWT, cookies y Google OAuth2.
 - Persistencia: Spring Data JPA.
+- Autenticacion: JWT, cookies y Google OAuth2.
 - API versionada automaticamente con /api/v1.
 - Respuestas HTTP envueltas en ApiResponse.
 - Manejo global de excepciones.
-- Dominio serenata desactivado del escaneo JPA y sin creacion de sus tablas.
+- Hibernate configurado en modo validate.
+- Dominio serenata excluido del escaneo JPA y sin creacion de sus tablas.
+- Roles actuales: USER y ADMIN.
+- Repositorio remoto: https://github.com/bcssystems/cupido.love.git
 
 
 ARQUITECTURA
 ------------
 
-El codigo se organiza por dominio:
-
 com.corazonmio.cupido
 |- domain
 |  |- identityaccess
 |  |- profile
+|  |- event
+|  |  \- campaign
 |  |- questionnaire
 |  |- invitation
 |  |- matching
 |  |- twin
-|  |- notification
-|  \- event
+|  \- notification
 |- infrastructure
 \- shared
 
@@ -60,245 +62,275 @@ module/
 \- ModuleController.java
 
 
-REGLAS DE PROGRAMACION
-----------------------
+LO QUE YA ESTA COMPLETADO
+=========================
 
-1. Los controladores deben ser delgados y delegar la logica al servicio.
-2. Cada servicio tendra interfaz e implementacion.
-3. Los records se usaran para commands, requests y responses simples.
-4. Las entidades usaran UUID, constructor protegido y acceso controlado.
-5. Las relaciones JPA usaran LAZY por defecto.
-6. Los enums se persistiran como texto con EnumType.STRING.
-7. Las operaciones de escritura usaran @Transactional.
-8. Las consultas usaran @Transactional(readOnly = true).
-9. Los errores de negocio tendran excepciones propias del dominio.
-10. Las respuestas publicas usaran DTOs y metodos estaticos from(...).
-11. Toda modificacion de esquema se hara con una migracion Flyway.
-12. Hibernate permanecera en modo validate; no se usara para crear el esquema.
-13. Los secretos se configuraran mediante variables de entorno.
-14. Los datos sensibles tendran consentimiento, privacidad y controles de acceso.
-15. La edad se calculara desde la fecha de nacimiento, no desde un numero editable.
-16. Los menores de 18 anos no podran participar en el matching.
-17. El chat y la mensajeria no forman parte del alcance de Cupido.
+FASE 0 - LIMPIEZA Y PREPARACION [COMPLETADA]
+--------------------------------------------
+
+- Proyecto renombrado de cantame a cupido.
+- Paquetes, clases, Maven y configuracion actualizados.
+- PostgreSQL 17 instalado y servicio disponible.
+- Configuracion de JWT y OAuth mediante variables de entorno.
+- Codigo de serenata excluido del escaneo JPA.
+- Migracion que creaba tablas de serenata retirada.
+- Build Maven validado con package -DskipTests.
+
+Commits principales:
+
+- Rename project from cantame to cupido and configure application
+- Disable serenata schema creation and isolate identity entities
 
 
-FASE 0 - PREPARACION Y LIMPIEZA
-------------------------------
+FASE 1 - PERFIL DEL USUARIO [COMPLETADA]
+----------------------------------------
 
-Objetivo: dejar una base limpia para Cupido.
+Modulo implementado: domain/profile.
 
-- Confirmar PostgreSQL funcionando.
-- Crear la base cupido y el usuario cupido.
-- Configurar las variables JWT y OAuth.
-- Eliminar definitivamente las referencias de serenata que ya no se usaran.
-- Eliminar el codigo de chat, conversaciones y mensajes si existe.
-- Mantener identityaccess como base de autenticacion.
-- Verificar compilacion y migraciones en una base nueva.
+Incluye:
 
-Commit sugerido:
-Remove unused serenata domain model
-
-
-FASE 1 - PERFIL DEL USUARIO
----------------------------
-
-Crear el perfil necesario para el matching:
-
-- Ciudad.
-- Zona horaria.
 - Fecha de nacimiento.
-- Genero con el que se identifica.
+- Validacion de edad minima de 18 anos.
+- Ciudad y pais.
+- Zona horaria reutilizada desde User.
+- Identidad de genero.
 - Orientacion sexual.
-- Generos que desea conocer.
+- Generos preferidos.
 - Preferencia de misma ciudad.
-- Estado de participacion en la campana.
 - Instagram opcional.
-- Configuracion de privacidad.
-- Consentimientos necesarios.
+- Control de visibilidad de Instagram.
+- Consentimiento de datos sensibles.
+- Activacion del matching.
+- Preferencias persistidas en tabla separada.
 
-Reglas:
+Endpoints:
 
-- No exponer orientacion o genero sin consentimiento.
-- Permitir editar preferencias antes del cierre de la campana.
-- Separar datos privados de datos publicos del perfil.
-- Confirmar la fecha de nacimiento durante el registro.
-- Bloquear el acceso a participantes menores de 18 anos.
-- No asumir que Google OAuth siempre proporciona la fecha de nacimiento.
+- GET /api/v1/users/me/profile
+- PUT /api/v1/users/me/profile
 
-Google OAuth puede confirmar la identidad y el email, pero no garantiza que
-entregue la fecha de nacimiento. Por eso la fecha sera un dato requerido del
-perfil y, si un proveedor verificado la entrega en el futuro, se podra marcar
-su fuente de verificacion.
+Migracion:
 
-Commit sugerido:
-Add user profile and matching preferences
+- V4__create_user_profiles_and_matching_preferences.sql
 
+Reglas importantes:
 
-FASE 2 - CAMPANAS Y EVENTOS
----------------------------
+- Google OAuth confirma identidad/email, pero no se asume que entrega birth_date.
+- La fecha de nacimiento se captura en el perfil.
+- La fecha de nacimiento no se expone en perfiles publicos.
+- Instagram nunca se comparte automaticamente.
 
-Crear el concepto de campana para permitir varias ediciones de Cupido:
+Commit principal:
 
-- Nombre de la campana.
-- Fecha de inicio.
-- Fecha de cierre.
-- Fecha y hora de liberacion de twins.
-- Zona horaria.
-- Estado de la campana.
-- Configuracion de preguntas.
-- Configuracion de matching.
-
-Ejemplo:
-
-- Valentin 2027.
-
-Commit sugerido:
-Add Cupido campaign and event management
+- Add user profile and matching preferences
 
 
-FASE 3 - BANCO DE PREGUNTAS
----------------------------
+FASE 2 - CAMPANAS Y EVENTOS [COMPLETADA]
+----------------------------------------
 
-No crear seis columnas fijas. Crear un sistema flexible de preguntas.
+Modulo implementado: domain/event/campaign.
 
-Conceptos:
+Incluye:
+
+- Campaign con nombre, slug, fechas y zona horaria.
+- Estados DRAFT, OPEN, CLOSED, MATCHING, RELEASED y ARCHIVED.
+- Validacion del orden cronologico de fechas.
+- Slug unico y normalizado.
+- Una sola campana OPEN permitida por base de datos.
+- Transiciones de estado controladas por el servicio.
+- Consultas publicas sin exponer DRAFT ni ARCHIVED.
+- Endpoints administrativos protegidos con ROLE_ADMIN.
+- DTOs separados de las entidades.
+
+Endpoints publicos:
+
+- GET /api/v1/campaigns/active
+- GET /api/v1/campaigns/{slug}
+
+Endpoints administrativos:
+
+- POST /api/v1/admin/campaigns
+- PUT /api/v1/admin/campaigns/{campaignId}
+- POST /api/v1/admin/campaigns/{campaignId}/transition
+
+Migraciones:
+
+- V5__add_user_roles.sql
+- V6__create_campaigns.sql
+
+Para asignar un administrador se debe ejecutar manualmente:
+
+UPDATE users SET role = 'ADMIN' WHERE email = 'correo-del-admin';
+
+Commit principal:
+
+- Add campaign lifecycle and administrative access control
+
+
+PROXIMA IMPLEMENTACION
+======================
+
+FASE 3 - BANCO DE PREGUNTAS [SIGUIENTE]
+---------------------------------------
+
+Objetivo: crear preguntas flexibles y asociarlas a campanas sin agregar
+columnas fijas en users o user_profiles.
+
+Modulos previstos:
+
+- domain/questionnaire.
+
+Entidades previstas:
 
 - Question.
 - QuestionOption.
 - CampaignQuestion.
-- QuestionType.
 - QuestionAnswer.
 
 Tipos iniciales:
 
-- Seleccion unica.
-- Seleccion multiple.
-- Escala.
-- Texto corto.
-- Lugar de Google Places.
+- SINGLE_CHOICE.
+- MULTIPLE_CHOICE.
+- SCALE.
+- SHORT_TEXT.
+- PLACE.
 
-Las seis primeras preguntas se agregaran mediante configuracion o migracion,
-no como campos permanentes de la tabla de usuarios.
+Cada pregunta tendra una categoria de matching:
 
-Commit sugerido:
-Add questionnaire domain model
+- PERSONALITY: 25%.
+- VALUES: 25%.
+- INTERESTS: 20%.
+- ROMANTIC_EXPECTATIONS: 15%.
+- LIFESTYLE: 10%.
+- DATING_PREFERENCES: 5%.
+
+Requisitos de seguridad:
+
+- Solo administradores podran crear o editar preguntas.
+- Las preguntas publicas deben pertenecer a una campana visible.
+- No permitir editar una pregunta usada por respuestas; crear version nueva.
+- Validar opciones y tipo de respuesta en el backend.
+- No aceptar categorias o pesos arbitrarios desde usuarios normales.
+- No guardar respuestas en logs.
+- Mantener las preguntas privadas de administracion fuera de endpoints publicos.
+
+Commits sugeridos:
+
+- Add questionnaire domain model
+- Add campaign question configuration
+- Add questionnaire validation rules
 
 
-FASE 4 - UBICACIONES
---------------------
+FASE 4 - UBICACIONES CON GOOGLE PLACES
+--------------------------------------
 
-Para preguntas de lugares se guardara:
+Para preguntas de lugar se guardara:
 
 - Google Place ID.
 - Nombre del establecimiento.
 - Ciudad.
-- Latitud.
-- Longitud.
+- Latitud y longitud.
 
-No se dependera solamente del texto que escriba el usuario.
-
-La API key de Google Maps/Places debe estar restringida por aplicacion, dominio
-y APIs permitidas.
+La API key de Google Maps/Places debe tener restricciones por dominio,
+aplicacion y APIs permitidas. No se guardaran ubicaciones privadas innecesarias.
 
 Commit sugerido:
-Add Google Places question support
+
+- Add Google Places question support
 
 
 FASE 5 - INVITACIONES DE AMIGOS
-------------------------------
+-------------------------------
 
-Cada usuario podra generar enlaces unicos:
+Crear enlaces del tipo:
 
 /invite/{token}
 
-El sistema debe controlar:
+Controles obligatorios:
 
-- Token seguro y no predecible.
-- Fecha de expiracion.
+- Token criptograficamente seguro.
+- Hash del token almacenado, no el token original.
+- Expiracion.
 - Campana asociada.
 - Usuario propietario.
-- Respuestas duplicadas.
+- Revocacion.
 - Limite de respuestas.
-- Revocacion del enlace.
-- Reportes y abuso.
-
-Inicialmente el amigo podra responder sin registrarse, pero se debe guardar la
-respuesta asociada al token y a la campana.
+- Prevencion de respuestas duplicadas.
+- Rate limiting por token, IP y dispositivo cuando sea posible.
+- Reportes de abuso.
 
 Commit sugerido:
-Implement friend invitation links
+
+- Implement friend invitation links
 
 
 FASE 6 - RESPUESTAS SOBRE EL USUARIO
-------------------------------------
+-------------------------------------
 
 Separar claramente:
 
-- Respuestas del propio usuario sobre si mismo.
-- Respuestas de amigos sobre el usuario.
-- Fuente de cada respuesta.
+- Respuestas propias.
+- Respuestas de amigos.
+- Fuente de respuesta.
 - Fecha de respuesta.
 - Estado de validacion.
+- Campana y pregunta relacionada.
 
-Las respuestas podran alimentar el matching sin revelar automaticamente quien
-respondio cada pregunta.
-
-Commit sugerido:
-Add questionnaire response storage
-
-
-FASE 6.1 - REGLAS DE EDAD
--------------------------
-
-La edad se calculara usando birth_date y la fecha de la campana o liberacion.
-No se guardara una edad fija porque cambiaria con el tiempo.
-
-Rangos sugeridos de matching:
-
-- Menor de 18 anos: acceso no permitido.
-- 18 - 20 anos: candidatos de 18 - 22 anos.
-- 21 - 24 anos: candidatos de 18 - 27 anos.
-- 25 - 29 anos: candidatos de 22 - 33 anos.
-- 30 - 39 anos: candidatos de 25 - 45 anos.
-- 40 - 49 anos: candidatos de 33 - 55 anos.
-- 50 - 59 anos: candidatos de 40 - 65 anos.
-- 60 anos o mas: candidatos de 50 anos en adelante.
-
-La compatibilidad de edad debe ser bidireccional. A y B solo son elegibles si:
-
-- La edad de B esta dentro del rango permitido por A.
-- La edad de A esta dentro del rango permitido por B.
-
-La edad se valida antes de calcular el porcentaje de compatibilidad.
+La identidad de quien respondio no debe revelarse automaticamente al usuario.
 
 Commit sugerido:
-Add age eligibility rules for matching
+
+- Add questionnaire response storage
 
 
-FASE 7 - ELEGIBILIDAD Y MATCHING
+FASE 7 - ELEGIBILIDAD Y REGLAS DE EDAD
+--------------------------------------
+
+La edad se calcula desde birth_date usando la fecha de la campana o liberacion.
+No se guarda una edad fija.
+
+Rangos sugeridos:
+
+- Menor de 18: acceso no permitido.
+- 18 - 20: candidatos de 18 - 22.
+- 21 - 24: candidatos de 18 - 27.
+- 25 - 29: candidatos de 22 - 33.
+- 30 - 39: candidatos de 25 - 45.
+- 40 - 49: candidatos de 33 - 55.
+- 50 - 59: candidatos de 40 - 65.
+- 60 o mas: candidatos de 50 en adelante.
+
+La compatibilidad de edad es bidireccional:
+
+- La edad de B debe estar en el rango permitido por A.
+- La edad de A debe estar en el rango permitido por B.
+
+Antes del score se deben validar tambien:
+
+- Orientacion sexual.
+- Generos preferidos.
+- Ciudad cuando aplique.
+- Usuarios bloqueados o excluidos.
+- Perfil completo y consentimiento.
+- Participacion en la campana.
+
+Commit sugerido:
+
+- Add age eligibility rules for matching
+
+
+FASE 8 - MATCHING BIDIRECCIONAL
 -------------------------------
 
-Antes del porcentaje se deben aplicar filtros:
-
-- Campana activa.
-- Usuarios participantes.
-- Compatibilidad de orientacion.
-- Compatibilidad de genero preferido.
-- Restriccion de ciudad si fue seleccionada.
-- Compatibilidad bidireccional de edades.
-- Usuarios no bloqueados.
-- Usuarios que no hayan sido excluidos.
-
-El matching debe ser bidireccional:
+Calcular:
 
 score(A -> B)
 score(B -> A)
 
-El resultado final puede calcularse como:
+Resultado:
 
 scoreFinal = (scoreAtoB + scoreBtoA) / 2
 
-El score de cada direccion se calculara con estas categorias:
+Pesos:
 
 - Personalidad: 25%.
 - Valores personales: 25%.
@@ -307,83 +339,72 @@ El score de cada direccion se calculara con estas categorias:
 - Estilo de vida: 10%.
 - Preferencia de citas: 5%.
 
-La suma de las categorias debe ser 100%. Cada pregunta debe pertenecer a una
-categoria para poder calcular su aporte. Las preferencias de genero,
-orientacion, ciudad y edad funcionan como filtros de elegibilidad antes del
-score, no como sustitutos del score.
-
-Se debe guardar el resultado calculado para que no cambie despues de la
-liberacion de twins.
-
-El algoritmo debe ser una estrategia reemplazable, no codigo mezclado dentro
-de un controlador.
+El algoritmo debe implementarse mediante una estrategia reemplazable y guardar
+el resultado calculado para que sea inmutable despues de la liberacion.
 
 Commit sugerido:
-Implement bidirectional twin matching
+
+- Implement bidirectional twin matching
 
 
-FASE 8 - LIBERACION DE TWINS
+FASE 9 - LIBERACION DE TWINS
 ----------------------------
 
-El sistema debe calcular los resultados antes de la hora publica y liberarlos
-cuando llegue la fecha configurada.
-
-Conceptos:
+Crear resultados por campana con:
 
 - TwinMatch.
-- MatchScore.
-- MatchStatus.
-- ReleaseJob.
+- Scores por categoria.
+- Score total.
+- Estado.
+- Fecha de calculo.
+- Fecha de liberacion.
 
-Reglas:
-
-- Un usuario no debe recibir multiples twins en la misma campana.
-- El resultado debe ser consistente en ambas direcciones.
-- La zona horaria debe ser explicita.
-- El job debe ser idempotente.
-- Debe existir registro de ejecucion y errores.
+El proceso debe ser idempotente, respetar la zona horaria y evitar que un
+usuario reciba multiples twins en la misma campana.
 
 Commit sugerido:
-Add scheduled twin release process
+
+- Add scheduled twin release process
 
 
-FASE 9 - INFORMACION PUBLICA E INSTAGRAM
-----------------------------------------
+FASE 10 - INFORMACION PUBLICA E INSTAGRAM
+-----------------------------------------
 
 Despues de liberar un twin:
 
-- Mostrar informacion publica permitida.
-- Permitir compartir Instagram voluntariamente.
-- Permitir bloquear y reportar.
-- Permitir calificar la experiencia.
+- Mostrar solo informacion autorizada.
+- Compartir Instagram unicamente con consentimiento.
+- Permitir bloquear.
+- Permitir reportar.
+- Permitir calificar el match.
 
-Instagram nunca se compartira automaticamente.
-El usuario debe elegir explicitamente si desea mostrar su Instagram.
+No se implementara chat, mensajeria ni solicitudes de conversacion.
 
 Commit sugerido:
-Implement optional Instagram sharing for twins
+
+- Implement optional Instagram sharing for twins
 
 
-FASE 10 - NOTIFICACIONES
-------------------------
+FASE 11 - NOTIFICACIONES DE EVENTOS
+-----------------------------------
 
-Tipos iniciales:
+Notificaciones permitidas:
 
 - Twin liberado.
 - Match calificado.
+- Cambios importantes de campana.
 
-No se crearan notificaciones de chat porque la mensajeria esta fuera del
-alcance. Primero se puede implementar persistencia de notificaciones de eventos
-y despues agregar email o push.
+No se crearan notificaciones de mensajes porque no existira mensajeria.
 
 Commit sugerido:
-Add twin notification system
+
+- Add twin event notification system
 
 
-FASE 11 - DINAMICA PARA PAREJAS
+FASE 12 - DINAMICA PARA PAREJAS
 ------------------------------
 
-Esta funcionalidad sera independiente del matching romantico:
+Funcionalidad independiente del matching romantico:
 
 - Crear codigo de pareja.
 - Vincular dos cuentas.
@@ -393,55 +414,75 @@ Esta funcionalidad sera independiente del matching romantico:
 - Mostrar resultado recreativo.
 
 Commit sugerido:
-Add partner questionnaire experience
+
+- Add partner questionnaire experience
 
 
-SEGURIDAD Y PRIVACIDAD
-----------------------
+HARDENING Y PROTECCION DE DATOS
+===============================
+
+Reglas transversales para todas las fases:
 
 - No versionar secretos.
-- Usar variables de entorno para JWT y OAuth.
-- Rotar credenciales que hayan sido expuestas.
-- Proteger orientacion, genero, ciudad y fecha de nacimiento mediante permisos.
-- No mostrar la edad exacta si la politica de privacidad solo requiere un rango.
-- Validar que todos los participantes tengan al menos 18 anos.
-- Ejecutar matching solo entre usuarios elegibles en ambas direcciones.
-- Implementar bloqueo y reportes.
-- Evitar revelar la identidad de amigos sin consentimiento.
-- Limitar invitaciones y respuestas para evitar abuso.
-- Validar todos los datos recibidos.
-- Registrar auditoria de acciones sensibles.
+- Usar variables de entorno para JWT, OAuth y Google Maps.
+- Rotar credenciales expuestas.
+- Usar DTOs, nunca entidades JPA como respuesta publica.
+- Resolver el usuario desde AuthContext, nunca confiar en userId del cliente.
+- Proteger genero, orientacion, fecha de nacimiento y ciudad.
+- No exponer edad exacta si solo se requiere un rango.
+- No revelar la identidad de amigos sin consentimiento.
+- Aplicar autorizacion por rol en operaciones administrativas.
+- Registrar auditoria de acciones sensibles sin almacenar secretos ni respuestas.
+- Validar payloads, enums, fechas, estados y tamanos.
+- Aplicar rate limiting a invitaciones, respuestas y endpoints sensibles.
+- Usar tokens aleatorios y almacenar hashes cuando sean reutilizables.
+- Mantener cookies seguras en produccion.
+- Mantener CSRF y CORS revisados para el modo de autenticacion elegido.
+- Usar indices y restricciones SQL como segunda linea de defensa.
+- Mantener spring.jpa.hibernate.ddl-auto=validate.
+- No modificar migraciones ya publicadas.
+- No crear chat ni almacenar mensajes.
+
+
+ORDEN DE LOS SIGUIENTES COMMITS
+===============================
+
+1. Add questionnaire domain model
+2. Add campaign question configuration
+3. Add questionnaire validation rules
+4. Add Google Places question support
+5. Implement friend invitation links
+6. Add questionnaire response storage
+7. Add age eligibility rules for matching
+8. Implement bidirectional twin matching
+9. Add scheduled twin release process
+10. Implement optional Instagram sharing for twins
 
 
 ESTILO DE COMMITS
------------------
-
-Los commits deben seguir el estilo actual:
+=================
 
 - En ingles.
 - Descriptivos.
 - En modo imperativo.
 - Una responsabilidad por commit.
-- Sin mezclar refactors grandes con funcionalidad nueva.
-
-Ejemplos:
-
-- Add user profile and matching preferences
-- Add questionnaire response storage
-- Implement friend invitation links
-- Add bidirectional twin matching
-- Add optional Instagram sharing for twins
+- Sin mezclar refactors con funcionalidad nueva.
+- Ejecutar validaciones antes de cada commit.
 
 
-VALIDACION POR FASE
--------------------
+CRITERIOS DE VALIDACION POR FASE
+===============================
 
 Cada fase debe terminar con:
 
 - Compilacion Maven exitosa.
-- Migraciones Flyway validas.
+- Migraciones Flyway validas en una base nueva.
 - Pruebas unitarias de reglas de negocio.
 - Pruebas de repositorio cuando aplique.
 - Pruebas de controlador para endpoints nuevos.
+- Pruebas de autorizacion y acceso indebido.
 - Verificacion de que no se introduzcan secretos.
+- Revisar que no se filtren datos personales.
+- git diff --check sin errores.
 - Commit descriptivo y separado.
+- Push exitoso a origin/main.

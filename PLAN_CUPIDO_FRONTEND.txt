@@ -36,8 +36,9 @@ ESTADO DE IMPLEMENTACION
 - Fase 7 - Twins e interacciones: COMPLETADA.
 - Fase 8 - Notificaciones: COMPLETADA.
 - Fase 9 - Dinámica para parejas: COMPLETADA.
-- Fase 10 - Panel administrativo: COMPLETADA CON CONTRATOS DISPONIBLES.
-- Siguiente fase: revisión final de pruebas, accesibilidad, deployment y seguridad.
+- Fase 10 - Panel administrativo: COMPLETADA.
+- Fase 11 - Contratos administrativos completos: COMPLETADA.
+- Siguientes fases: pruebas finales, hardening de seguridad y deployment.
 
 FASE 10 - PANEL ADMINISTRATIVO
 =============================
@@ -57,19 +58,57 @@ Implementado:
 - Asignación inmediata de preguntas a campañas con orden y obligatoriedad.
 - Manejo de errores de autorización, conflicto, validación y red mediante el cliente API.
 
-Limitaciones conocidas del contrato backend:
-
-- No existen listados administrativos de campañas o preguntas.
-- No existe edición de preguntas ni listado de preguntas asignadas.
-- El dashboard utiliza la campaña activa pública como referencia hasta que exista
-  GET /admin/campaigns.
-
 Validaciones ejecutadas:
 
 - npm run lint.
 - npm run format:check.
 - npm run build.
 - mvnw.cmd -q -DskipTests package.
+
+FASE 11 - CONTRATOS ADMINISTRATIVOS COMPLETOS
+============================================
+
+Estado: COMPLETADA.
+
+Implementado en backend:
+
+- GET /admin/campaigns.
+- GET /admin/campaigns/{campaignId}.
+- GET /admin/questions.
+- PUT /admin/questions/{questionId}.
+- GET /admin/campaigns/{campaignId}/questions.
+- DTO de actualización de preguntas con validación de opciones.
+- Respuesta de preguntas asignadas con orden y obligatoriedad.
+
+Implementado en frontend:
+
+- Listado administrativo de campañas.
+- Listado administrativo de preguntas activas.
+- Edición de prompt, tipo, categoría y opciones sin modificar el código estable.
+- Detalle de campaña con preguntas asignadas.
+- Dashboard conectado al listado administrativo real.
+
+FASE 12 - PRUEBAS FINALES Y ACCESIBILIDAD
+=========================================
+
+Planificada:
+
+- Añadir pruebas automatizadas de API, permisos y transiciones.
+- Cubrir formularios administrativos y estados de error.
+- Revisar navegación completa por teclado, foco en diálogos y anuncios aria-live.
+- Validar responsive en móvil, tablet y escritorio.
+- Ejecutar auditoría de privacidad y ausencia de tokens en almacenamiento web.
+
+FASE 13 - SEGURIDAD Y DEPLOYMENT DE PRODUCCIÓN
+==============================================
+
+Planificada:
+
+- Revisar CORS, cookies Secure/HttpOnly/SameSite y CSRF en producción.
+- Confirmar variables de entorno y rutas relativas del frontend.
+- Configurar build reproducible y health checks.
+- Ejecutar pruebas de integración contra backend desplegado.
+- Documentar rollback, observabilidad y checklist de release.
 
 Implementado en la Fase 1:
 

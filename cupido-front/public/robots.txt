@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /app
+Disallow: /admin
+Disallow: /login
+Disallow: /signup
+Disallow: /auth/
+Disallow: /health
+Disallow: /invite/
+
+Sitemap: https://cupido.corazonmio.love/sitemap.xml

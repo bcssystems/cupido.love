@@ -1,0 +1,19 @@
+{
+  "name": "Cupido",
+  "short_name": "Cupido",
+  "description": "Conexiones con intención y privacidad.",
+  "lang": "es-MX",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#fff9f5",
+  "background_color": "#fff9f5",
+  "icons": [
+    {
+      "src": "/iconocupido.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

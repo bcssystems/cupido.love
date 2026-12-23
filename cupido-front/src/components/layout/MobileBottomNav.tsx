@@ -22,6 +22,7 @@ export function MobileBottomNav() {
             className={({ isActive }) =>
               `flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl text-xs font-medium ${isActive ? 'bg-blush text-rose-dark' : 'text-muted'}`
             }
+            end={to === '/app'}
             key={to}
             to={to}
           >

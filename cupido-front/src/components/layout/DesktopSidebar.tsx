@@ -25,6 +25,7 @@ export function DesktopSidebar() {
             className={({ isActive }) =>
               `flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium ${isActive ? 'bg-blush text-rose-dark' : 'text-muted hover:bg-blush/60'}`
             }
+            end={to === '/app'}
             key={to}
             to={to}
           >

@@ -121,8 +121,9 @@ function CreateInvitationForm({
   const [minimumExpiry] = useState(() => new Date(Date.now() + 60 * 60 * 1000))
   const maxExpiry = new Date(campaign.registrationEndsAt)
   const defaultExpiry = new Date(
-    Math.min(minimumExpiry.getTime() + 6 * 24 * 60 * 60 * 1000, maxExpiry.getTime()),
+    Math.min(minimumExpiry.getTime() + 5 * 24 * 60 * 60 * 1000, maxExpiry.getTime()),
   )
+  const [expiryMode, setExpiryMode] = useState<'five-days' | 'season' | 'custom'>('five-days')
   const [expiresAt, setExpiresAt] = useState(toLocalDateTime(defaultExpiry))
   const [maxResponses, setMaxResponses] = useState('5')
   const [loading, setLoading] = useState(false)
@@ -132,9 +133,10 @@ function CreateInvitationForm({
     setError('')
     setLoading(true)
     try {
+      const selectedExpiry = expiryMode === 'season' ? maxExpiry : new Date(expiresAt)
       const result = await invitationApi.create({
         campaignId: campaign.campaignId,
-        expiresAt: new Date(expiresAt).toISOString(),
+        expiresAt: selectedExpiry.toISOString(),
         maxResponses: Number(maxResponses),
       })
       onCreated(result)
@@ -161,15 +163,32 @@ function CreateInvitationForm({
         </Alert>
       )}
       <form className="grid gap-4 sm:grid-cols-2" onSubmit={submit}>
-        <Input
-          id="invitationExpiresAt"
-          label="Expira el"
-          max={toLocalDateTime(maxExpiry)}
-          min={toLocalDateTime(minimumExpiry)}
-          onChange={(event) => setExpiresAt(event.target.value)}
-          type="datetime-local"
-          value={expiresAt}
-        />
+        <div className="grid gap-2">
+          <label className="text-sm font-medium text-ink" htmlFor="invitationExpiryMode">
+            Duración del enlace
+          </label>
+          <select
+            className="min-h-11 rounded-xl border border-ink/15 bg-white px-3 text-sm"
+            id="invitationExpiryMode"
+            onChange={(event) => setExpiryMode(event.target.value as typeof expiryMode)}
+            value={expiryMode}
+          >
+            <option value="five-days">5 días (recomendado)</option>
+            <option value="season">Toda la temporada</option>
+            <option value="custom">Elegir fecha</option>
+          </select>
+          {expiryMode === 'custom' && (
+            <Input
+              id="invitationExpiresAt"
+              label="Fecha de expiración"
+              max={toLocalDateTime(maxExpiry)}
+              min={toLocalDateTime(minimumExpiry)}
+              onChange={(event) => setExpiresAt(event.target.value)}
+              type="datetime-local"
+              value={expiresAt}
+            />
+          )}
+        </div>
         <Input
           id="maxResponses"
           label="Máximo de respuestas"

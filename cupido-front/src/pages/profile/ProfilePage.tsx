@@ -6,7 +6,11 @@ import { LoadingState } from '@/components/feedback/LoadingState'
 import { Button } from '@/components/ui/Button'
 import { ProfileForm } from '@/features/profile/ProfileForm'
 import { profileApi } from '@/features/profile/profile.api'
-import type { ProfileResponse } from '@/features/profile/profile.types'
+import {
+  genderLabels,
+  orientationLabels,
+  type ProfileResponse,
+} from '@/features/profile/profile.types'
 import { ApiError } from '@/lib/errors'
 
 export function ProfilePage({ onboarding = false }: { onboarding?: boolean }) {
@@ -89,12 +93,59 @@ export function ProfilePage({ onboarding = false }: { onboarding?: boolean }) {
           </div>
         </div>
       </div>
-      <ProfileForm initialProfile={profile} onSaved={setProfile} onboarding={onboarding} />
+      {profile && !onboarding ? (
+        <ProfileSummary profile={profile} />
+      ) : (
+        <ProfileForm initialProfile={profile} onSaved={setProfile} onboarding={onboarding} />
+      )}
       {!onboarding && (
         <Link className="text-center text-sm text-rose-dark hover:underline" to="/app">
           Volver a mi espacio
         </Link>
       )}
+    </div>
+  )
+}
+
+function ProfileSummary({ profile }: { profile: ProfileResponse }) {
+  const fields = [
+    ['Fecha de nacimiento', new Date(`${profile.birthDate}T00:00:00`).toLocaleDateString('es-MX')],
+    ['Ciudad', `${profile.city}, ${profile.country}`],
+    ['Identidad', genderLabels[profile.genderIdentity]],
+    ['Orientación', orientationLabels[profile.sexualOrientation]],
+    ['Busca conocer', profile.preferredGenders.map((gender) => genderLabels[gender]).join(', ')],
+    [
+      'Instagram',
+      profile.instagramVisible && profile.instagramUsername
+        ? `@${profile.instagramUsername}`
+        : 'No visible',
+    ],
+  ]
+  return (
+    <div className="grid gap-4">
+      <div className="rounded-2xl border border-success/20 bg-sage/40 p-4 text-sm text-ink">
+        <p className="font-semibold">Tu perfil está configurado</p>
+        <p className="mt-1 text-muted">
+          Esta vista es solo informativa. Tus datos están protegidos y no se pueden modificar desde
+          aquí.
+        </p>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {fields.map(([label, value]) => (
+          <div className="rounded-2xl border border-ink/10 bg-white p-4" key={label}>
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted">{label}</p>
+            <p className="mt-1 font-medium text-ink">{value}</p>
+          </div>
+        ))}
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="rounded-2xl bg-lavender/60 p-4 text-sm">
+          <strong>Matching:</strong> {profile.matchingEnabled ? 'Activado' : 'Desactivado'}
+        </div>
+        <div className="rounded-2xl bg-lavender/60 p-4 text-sm">
+          <strong>Solo mi ciudad:</strong> {profile.sameCityOnly ? 'Sí' : 'No'}
+        </div>
+      </div>
     </div>
   )
 }

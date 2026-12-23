@@ -16,6 +16,15 @@ import { ApiError } from '@/lib/errors'
 import cupidoIcon from '@/assets/images/iconocupido.png'
 
 const LAST_INVITATION_SHARE_KEY = 'cupido:last-invitation-share'
+const INVITATION_SHARES_KEY = 'cupido:invitation-shares'
+
+function readInvitationShares(): Record<string, string> {
+  try {
+    return JSON.parse(localStorage.getItem(INVITATION_SHARES_KEY) || '{}') as Record<string, string>
+  } catch {
+    return {}
+  }
+}
 
 export function InvitationsPage() {
   const [campaign, setCampaign] = useState<CampaignResponse | null>(null)
@@ -78,6 +87,13 @@ export function InvitationsPage() {
             setNewUrl(invitation.invitationUrl || '')
             if (invitation.invitationUrl) {
               localStorage.setItem(LAST_INVITATION_SHARE_KEY, invitation.invitationUrl)
+              localStorage.setItem(
+                INVITATION_SHARES_KEY,
+                JSON.stringify({
+                  ...readInvitationShares(),
+                  [invitation.invitationId]: invitation.invitationUrl,
+                }),
+              )
             }
             setShowCreate(false)
           }}
@@ -98,6 +114,7 @@ export function InvitationsPage() {
           {invitations.map((invitation) => (
             <InvitationCard
               invitation={invitation}
+              onShowLink={(url) => setNewUrl(url)}
               key={invitation.invitationId}
               onRevoked={(id) =>
                 setInvitations((current) =>
@@ -189,13 +206,17 @@ function CreateInvitationForm({
 
 function InvitationCard({
   invitation,
+  onShowLink,
   onRevoked,
 }: {
   invitation: InvitationResponse
+  onShowLink: (url: string) => void
   onRevoked: (id: string) => void
 }) {
   const { showToast } = useToast()
   const [loading, setLoading] = useState(false)
+  const storedUrl =
+    invitation.invitationUrl || readInvitationShares()[invitation.invitationId] || ''
   async function revoke() {
     if (!window.confirm('¿Quieres revocar esta invitación?')) return
     setLoading(true)
@@ -225,12 +246,19 @@ function InvitationCard({
           {formatDate(invitation.expiresAt)}
         </p>
       </div>
-      {!invitation.revoked && (
-        <Button loading={loading} onClick={() => void revoke()} variant="ghost">
-          <Trash2 size={16} />
-          Revocar
-        </Button>
-      )}
+      <div className="flex flex-wrap items-center gap-2">
+        {storedUrl && (
+          <Button onClick={() => onShowLink(storedUrl)} variant="secondary">
+            <Link2 size={16} /> Ver enlace
+          </Button>
+        )}
+        {!invitation.revoked && (
+          <Button loading={loading} onClick={() => void revoke()} variant="ghost">
+            <Trash2 size={16} />
+            Revocar
+          </Button>
+        )}
+      </div>
     </Card>
   )
 }

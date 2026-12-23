@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cupido-front
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: cupido-front/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run build
+
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cupido-api
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: cupido
+          POSTGRES_USER: cupido
+          POSTGRES_PASSWORD: cupido
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U cupido -d cupido"
+          --health-interval 10s --health-timeout 5s --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - run: chmod +x mvnw
+      - run: ./mvnw test
+        env:
+          DB_HOST: localhost
+          DB_PORT: 5432
+          DB_NAME: cupido
+          DB_USERNAME: cupido
+          DB_PASSWORD: cupido
+          JWT_ACCESS_SECRET: ci-access-secret-32-characters-minimum
+          JWT_REFRESH_SECRET: ci-refresh-secret-32-characters-minimum
+          JWT_SIGNUP_SECRET: ci-signup-secret-32-characters-minimum
+          GOOGLE_CLIENT_ID: ci-client
+          GOOGLE_CLIENT_SECRET: ci-secret
+          CORS_ORIGINS: http://localhost:5173

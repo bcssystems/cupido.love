@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.production.example
+**/target/
+**/dist/
+*.log
+.idea/
+.vscode/

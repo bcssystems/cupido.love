@@ -39,7 +39,8 @@ ESTADO DE IMPLEMENTACION
 - Fase 10 - Panel administrativo: COMPLETADA.
 - Fase 11 - Contratos administrativos completos: COMPLETADA.
 - Fase 12 - Pruebas finales y accesibilidad: IMPLEMENTADA.
-- Siguiente fase: hardening de seguridad y deployment.
+- Fase 13 - Hardening y artefactos de producción: IMPLEMENTADA.
+- Pendiente externo: configurar secretos, DNS, TLS y ejecutar el despliegue.
 
 FASE 10 - PANEL ADMINISTRATIVO
 =============================
@@ -103,13 +104,17 @@ Planificada:
 FASE 13 - SEGURIDAD Y DEPLOYMENT DE PRODUCCIÓN
 ==============================================
 
-Planificada:
+Estado: IMPLEMENTADA.
 
-- Revisar CORS, cookies Secure/HttpOnly/SameSite y CSRF en producción.
-- Confirmar variables de entorno y rutas relativas del frontend.
-- Configurar build reproducible y health checks.
-- Ejecutar pruebas de integración contra backend desplegado.
-- Documentar rollback, observabilidad y checklist de release.
+- CORS, cookies Secure/HttpOnly/SameSite y CSRF configurados para el perfil prod.
+- Headers de seguridad y health check backend añadidos.
+- Dockerfiles reproducibles para frontend y backend.
+- Docker Compose de producción con PostgreSQL y healthcheck.
+- Nginx para SPA, API y OAuth bajo el mismo dominio.
+- CI de GitHub Actions con PostgreSQL de servicio.
+- `.env.production.example`, `.gitignore` y DEPLOYMENT.md añadidos.
+- Pendiente operativo: ejecutar Docker en el servidor real con secretos reales,
+  DNS, TLS, backup y prueba de rollback.
 
 FASE 12 - PRUEBAS FINALES Y ACCESIBILIDAD
 =========================================

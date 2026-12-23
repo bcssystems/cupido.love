@@ -96,6 +96,7 @@ se almacenan en el repositorio.
 - [ ] `/etc/cupido/cupido.env` completo con secretos fuertes y permisos `600`.
 - [ ] `CORS_ORIGINS` limitado al dominio real.
 - [ ] OAuth de Google configurado con callback HTTPS.
+- [ ] Redirect URI exacta: `https://cupido.corazonmio.love/login/oauth2/code/google`.
 - [ ] DNS y TLS verificados.
 - [ ] Backup inicial de PostgreSQL creado.
 - [ ] `/api/v1/health` responde `UP`.

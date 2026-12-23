@@ -1,0 +1,732 @@
+PLAN DETALLADO - CUPIDO FRONTEND
+================================
+
+OBJETIVO
+--------
+
+Construir una interfaz web bonita, sencilla, cálida y completamente
+responsiva para Cupido en:
+
+C:\AppDevelopment\personal\cupido.love\cupido-front
+
+El frontend será una aplicación React independiente dentro del mismo
+servidor/proyecto, conectada al backend Cupido mediante rutas relativas en
+producción.
+
+La experiencia debe transmitir:
+
+- Cercanía.
+- Privacidad.
+- Confianza.
+- Romance sin ser infantil.
+- Simplicidad.
+- Claridad en cada paso.
+
+No se implementará chat, mensajería ni conversaciones.
+
+ESTADO DE IMPLEMENTACION
+------------------------
+
+- Fase 1 - Bootstrap del proyecto: COMPLETADA.
+- Fase 2 - Sistema visual y layouts responsive: COMPLETADA.
+- Fase 3 - Autenticación: BASE IMPLEMENTADA.
+- Fase 4 - Onboarding y perfil: COMPLETADA.
+- Siguiente fase: campañas y cuestionarios.
+
+Implementado en la Fase 1:
+
+- Aplicación React + TypeScript + Vite creada en cupido-front.
+- Tailwind CSS configurado con la paleta pastel de Cupido.
+- Alias de imports @/ configurado.
+- ESLint, Prettier y scripts de validación configurados.
+- Variables .env.example y proxy /api hacia Spring Boot configurados.
+- Layout base responsive y página temporal /health creados.
+- README inicial del frontend agregado.
+- npm run lint, npm run format:check y npm run build verificados.
+
+Implementado en la Fase 2:
+
+- Componentes UI reutilizables para botones, tarjetas, badges y formularios.
+- Estados de carga, skeleton, alertas, empty states y ToastProvider.
+- Modal y Drawer con cierre mediante Escape y foco inicial.
+- PublicLayout y AuthenticatedLayout responsive.
+- Navegación inferior móvil y sidebar para desktop.
+- HealthPage migrada al sistema visual reutilizable.
+- Soporte visual para focus, reduced-motion y navegación por teclado.
+- npm run lint, npm run format:check y npm run build verificados nuevamente.
+
+Implementado en la Fase 3:
+
+- Cliente HTTP con credentials: include y parseo de ApiResponse.
+- Lectura y envío de X-XSRF-TOKEN para mutaciones.
+- Refresh automático de sesión ante respuestas 401.
+- AuthProvider sin almacenamiento de JWT en localStorage ni sessionStorage.
+- Restauración de sesión mediante /users/me.
+- Registro conectado a /auth/register.
+- Logout conectado a /auth/logout.
+- Inicio con Google mediante /oauth2/authorization/google.
+- ProtectedRoute y dashboard autenticado inicial.
+- Pantallas de login, registro, error OAuth y sesión expirada.
+- Manejo de errores 401, 403, 429 y errores de red.
+- npm run lint, npm run format:check y npm run build verificados.
+
+Pendiente de contrato backend:
+
+- El backend actual no expone POST /auth/login para email y contraseña.
+- La pantalla de login utiliza Google OAuth hasta que exista un endpoint de
+  credenciales tradicional.
+
+Implementado en la Fase 4:
+
+- Tipos y cliente API para GET y PUT de /users/me/profile.
+- Formulario de perfil con React Hook Form y Zod.
+- Onboarding de cuatro pasos: datos básicos, identidad, preferencias y
+  privacidad.
+- Validación de mayoría de edad, campos obligatorios y preferencias.
+- Consentimiento obligatorio para datos sensibles.
+- Instagram opcional y privado por defecto.
+- Matching condicionado al consentimiento.
+- Redirección de perfil incompleto hacia /app/onboarding.
+- Edición de perfil en /app/profile.
+- Estados de carga, errores recuperables y Toast de guardado exitoso.
+- npm run lint, npm run format:check y npm run build verificados.
+
+
+1. STACK TECNOLÓGICO
+====================
+
+- React.
+- TypeScript.
+- Vite.
+- Tailwind CSS.
+- React Router.
+- TanStack Query para cache y sincronización con el API.
+- React Hook Form para formularios.
+- Zod para validaciones frontend.
+- Lucide React para iconos.
+- Vitest y Testing Library para pruebas.
+- ESLint y Prettier.
+
+Recomendación de gestión de dependencias:
+
+- Usar npm salvo que el proyecto ya tenga otra preferencia configurada.
+- Mantener las dependencias mínimas.
+- No agregar librerías de UI completas si los componentes propios con Tailwind
+  cubren la necesidad.
+
+
+2. ESTRATEGIA DE SERVIDOR Y API
+===============================
+
+Desarrollo local:
+
+- Frontend Vite en http://localhost:5173.
+- Backend Spring Boot en http://localhost:8080.
+- Proxy de Vite para /api hacia el backend.
+- El frontend debe usar rutas relativas para evitar duplicar configuraciones.
+
+Producción:
+
+- El frontend y backend estarán detrás del mismo dominio.
+- El frontend utilizará /api/v1 como base relativa.
+- No se deben versionar URLs privadas ni secretos.
+- La API key de Google Maps nunca se incluirá en el frontend.
+
+Variable opcional de desarrollo:
+
+VITE_API_BASE_URL=/api/v1
+
+Autenticación:
+
+- Usar cookies gestionadas por el backend.
+- fetch/cliente HTTP con credentials: include.
+- No guardar JWT en localStorage.
+- Leer el token XSRF cuando el backend lo establezca.
+- Enviar X-XSRF-TOKEN en mutaciones.
+- Renovar sesión mediante /auth/refresh cuando corresponda.
+
+Antes de conectar todas las pantallas se debe revisar que todos los endpoints
+del backend utilicen consistentemente /api/v1.
+
+
+3. IDENTIDAD VISUAL
+===================
+
+Dirección visual:
+
+- Pasteles suaves.
+- Fondos claros y cálidos.
+- Tarjetas blancas con sombras muy sutiles.
+- Bordes redondeados.
+- Tipografía limpia y legible.
+- Gradientes discretos.
+- Ilustraciones abstractas de corazones, estrellas y flores.
+- Nada recargado ni excesivamente infantil.
+
+Paleta inicial propuesta:
+
+- Rose principal: #E9A6B5.
+- Rose oscuro: #C76B83.
+- Blush: #FBE8EC.
+- Lavender: #E8E0F8.
+- Peach: #F9D9C7.
+- Cream: #FFF9F5.
+- Sage suave: #DCEBDD.
+- Texto principal: #46343B.
+- Texto secundario: #806C75.
+- Error: #C95C65.
+- Éxito: #6C9A7A.
+
+La paleta debe configurarse como tokens de Tailwind y no repetirse como
+valores arbitrarios por toda la aplicación.
+
+Componentes visuales base:
+
+- Button.
+- Input.
+- Select.
+- Checkbox.
+- RadioGroup.
+- Textarea.
+- Card.
+- Badge.
+- Modal.
+- Drawer.
+- Toast.
+- Alert.
+- Skeleton.
+- EmptyState.
+- ProgressBar.
+- AvatarPlaceholder.
+- ConfirmDialog.
+
+
+4. RESPONSIVE DESIGN
+====================
+
+Mobile first:
+
+- 320px: contenido usable sin scroll horizontal.
+- 640px: tablet pequeña.
+- 768px: tablet.
+- 1024px: desktop.
+- 1280px: desktop amplio.
+
+Reglas:
+
+- Navegación inferior en móvil.
+- Sidebar o navegación superior en desktop.
+- Formularios de una columna en móvil.
+- Formularios de dos columnas únicamente cuando exista espacio suficiente.
+- Botones táctiles de mínimo 44px.
+- Modales convertidos en drawers en pantallas pequeñas cuando convenga.
+- Tablas administrativas convertidas en tarjetas en móvil.
+- No depender de hover para mostrar información importante.
+- Soporte de teclado completo.
+- Focus visible en todos los controles interactivos.
+- Contraste mínimo WCAG AA.
+
+
+5. ESTRUCTURA DE CARPETAS
+=========================
+
+cupido-front/
+├─ src/
+│  ├─ app/
+│  │  ├─ App.tsx
+│  │  ├─ router.tsx
+│  │  ├─ providers.tsx
+│  │  └─ queryClient.ts
+│  ├─ assets/
+│  ├─ components/
+│  │  ├─ ui/
+│  │  ├─ layout/
+│  │  ├─ feedback/
+│  │  └─ forms/
+│  ├─ features/
+│  │  ├─ auth/
+│  │  ├─ profile/
+│  │  ├─ campaigns/
+│  │  ├─ questionnaire/
+│  │  ├─ invitations/
+│  │  ├─ twins/
+│  │  ├─ notifications/
+│  │  ├─ partnerPairs/
+│  │  └─ admin/
+│  ├─ hooks/
+│  ├─ lib/
+│  │  ├─ apiClient.ts
+│  │  ├─ csrf.ts
+│  │  ├─ errors.ts
+│  │  └─ queryKeys.ts
+│  ├─ pages/
+│  ├─ types/
+│  ├─ styles/
+│  ├─ main.tsx
+│  └─ vite-env.d.ts
+├─ public/
+├─ index.html
+├─ package.json
+├─ tsconfig.json
+├─ vite.config.ts
+├─ tailwind.config.ts
+└─ README.md
+
+
+6. RUTAS DE LA APLICACIÓN
+=========================
+
+Rutas públicas:
+
+- /                       Landing page.
+- /login                  Inicio de sesión.
+- /signup                 Registro.
+- /oauth/callback         Retorno de OAuth si es necesario.
+- /invite/:token          Vista pública de invitación.
+
+Rutas autenticadas:
+
+- /app                    Dashboard principal.
+- /app/profile            Perfil del usuario.
+- /app/onboarding         Completar perfil inicial.
+- /app/campaign           Campaña activa.
+- /app/campaign/:id       Detalle de campaña.
+- /app/campaign/:id/form  Cuestionario.
+- /app/invitations        Invitaciones de amigos.
+- /app/twins              Twin liberado.
+- /app/notifications      Notificaciones.
+- /app/partner-pairs      Parejas recreativas.
+- /app/partner-pairs/:id  Experiencia de pareja.
+
+Rutas administrativas:
+
+- /admin
+- /admin/campaigns
+- /admin/campaigns/:id
+- /admin/questions
+- /admin/questions/new
+
+Las rutas privadas deben tener un ProtectedRoute y las rutas administrativas
+deben validar visualmente el rol ADMIN. La autorización real siempre debe
+permanecer en el backend.
+
+
+7. FASE 1 - BOOTSTRAP DEL PROYECTO
+==================================
+
+Tareas:
+
+- Crear aplicación Vite React TypeScript en cupido-front.
+- Configurar Tailwind.
+- Configurar ESLint y Prettier.
+- Configurar aliases de imports.
+- Configurar variables de entorno.
+- Crear layout base.
+- Crear tokens de color y tipografía.
+- Crear página temporal de salud de frontend.
+- Configurar proxy de desarrollo hacia Spring Boot.
+
+Criterios:
+
+- npm run dev funciona.
+- npm run build funciona.
+- No hay secretos en el repositorio.
+- El layout no presenta scroll horizontal en móvil.
+
+Estado: COMPLETADA.
+
+
+8. FASE 2 - SISTEMA VISUAL
+==========================
+
+Objetivo:
+
+Construir la base visual reutilizable de Cupido antes de implementar
+autenticación y funcionalidades del negocio. Todas las pantallas futuras
+deberán utilizar estos componentes para mantener consistencia, accesibilidad
+y una experiencia responsive.
+
+Tareas:
+
+- Consolidar tokens visuales de color, tipografía, sombras y radios.
+- Crear componentes UI reutilizables en src/components/ui.
+- Crear variantes de botones: primary, secondary, ghost, danger y loading.
+- Crear Input, Textarea, Select, Checkbox, RadioGroup y FieldMessage.
+- Crear Card, Badge, AvatarPlaceholder, Divider y ProgressBar.
+- Crear estados LoadingState, Skeleton, ErrorState y EmptyState.
+- Crear sistema de Toast accesible con aria-live.
+- Crear Modal y ConfirmDialog con cierre por Escape y focus visible.
+- Crear Drawer para acciones y formularios en pantallas pequeñas.
+- Crear PublicLayout para landing, login, registro e invitaciones.
+- Crear AuthenticatedLayout preparado para dashboard y navegación privada.
+- Crear navegación inferior móvil.
+- Crear sidebar desktop con navegación preparada para roles.
+- Crear Header responsive con identidad Cupido y acciones futuras.
+- Crear contenedores y grids responsive reutilizables.
+- Migrar HealthPage al sistema visual para validar reutilización.
+
+Orden recomendado de trabajo:
+
+1. Revisar tokens existentes en src/styles/index.css.
+2. Crear componentes de contenido y acciones: Button, Card y Badge.
+3. Crear componentes de formularios con labels, errores y estados.
+4. Crear componentes de feedback: Toast, Alert, Skeleton y EmptyState.
+5. Crear Modal, ConfirmDialog y Drawer accesibles.
+6. Crear PublicLayout y AuthenticatedLayout.
+7. Crear navegación móvil y sidebar desktop.
+8. Revisar responsive, teclado, contraste y reduced-motion.
+
+Componentes previstos:
+
+src/components/ui/Button.tsx
+src/components/ui/Card.tsx
+src/components/ui/Badge.tsx
+src/components/ui/Input.tsx
+src/components/ui/Textarea.tsx
+src/components/ui/Select.tsx
+src/components/ui/Checkbox.tsx
+src/components/ui/RadioGroup.tsx
+src/components/ui/FieldMessage.tsx
+src/components/ui/Modal.tsx
+src/components/ui/Drawer.tsx
+src/components/feedback/ToastProvider.tsx
+src/components/feedback/Alert.tsx
+src/components/feedback/LoadingState.tsx
+src/components/feedback/EmptyState.tsx
+src/components/layout/PublicLayout.tsx
+src/components/layout/AuthenticatedLayout.tsx
+src/components/layout/MobileBottomNav.tsx
+src/components/layout/DesktopSidebar.tsx
+
+Reglas de implementación:
+
+- Preferir composición mediante props antes que duplicar componentes.
+- Todos los controles deben aceptar className cuando sea razonable.
+- Los botones deben tener type="button" por defecto cuando no sean submit.
+- Los campos deben asociar label, id y mensaje de error correctamente.
+- Los modales deben administrar foco y poder cerrarse con Escape.
+- Los mensajes de Toast deben anunciarse mediante aria-live.
+- No usar únicamente color para comunicar errores o estados.
+- No agregar dependencias de UI grandes si Tailwind y componentes propios son
+  suficientes.
+- Mantener la paleta en tokens; evitar colores hexadecimales dispersos.
+
+Criterios:
+
+- Componentes accesibles.
+- Estados focus, hover, disabled y loading.
+- Responsive en 320px, 768px y 1280px.
+- No duplicar estilos entre páginas.
+- La navegación móvil permanece fija sin cubrir contenido importante.
+- El sidebar desktop no aparece en pantallas pequeñas.
+- Modal y Drawer funcionan con teclado.
+- `npm run lint` continúa pasando.
+- `npm run format:check` continúa pasando.
+- `npm run build` continúa pasando.
+- HealthPage utiliza componentes del sistema visual.
+
+Estado: COMPLETADA.
+
+
+9. FASE 3 - AUTENTICACIÓN
+=========================
+
+Pantallas:
+
+- Landing.
+- Login.
+- Registro.
+- Error de autenticación.
+- Sesión expirada.
+
+Tareas:
+
+- Cliente HTTP.
+- Auth context/store.
+- Carga de sesión actual.
+- Login y logout.
+- Refresh de sesión.
+- Google OAuth.
+- ProtectedRoute.
+- Manejo de CSRF.
+
+No se debe guardar el JWT en localStorage ni sessionStorage.
+
+Estado: BASE IMPLEMENTADA.
+
+Nota: login con email y contraseña queda pendiente de que el backend exponga
+un endpoint específico. Google OAuth, registro, refresh, logout, CSRF y rutas
+protegidas ya están preparados.
+
+
+10. FASE 4 - ONBOARDING Y PERFIL
+===============================
+
+Flujo:
+
+1. Bienvenida.
+2. Fecha de nacimiento.
+3. Ciudad y país.
+4. Género y orientación.
+5. Preferencias de género.
+6. Preferencia de misma ciudad.
+7. Instagram opcional.
+8. Consentimiento de datos.
+9. Habilitar matching.
+10. Confirmación.
+
+Reglas UI:
+
+- Mostrar pasos de progreso.
+- No mostrar edad exacta en perfiles públicos.
+- Explicar claramente el consentimiento.
+- Instagram desactivado por defecto.
+- No permitir activar Instagram visible sin usuario válido.
+- Advertir que el consentimiento es necesario para participar.
+
+
+11. FASE 5 - CAMPAÑAS Y CUESTIONARIOS
+=====================================
+
+Tareas:
+
+- Mostrar campaña activa.
+- Obtener preguntas desde el backend.
+- Renderizar preguntas dinámicamente por tipo.
+- Validar respuestas localmente.
+- Integrar Google Places mediante el backend.
+- Mostrar progreso.
+- Guardar borrador local únicamente si no contiene datos sensibles sin
+  consentimiento explícito; preferentemente mantenerlo en memoria.
+- Enviar respuestas.
+- Evitar doble envío.
+- Mostrar confirmación.
+
+Los valores JSON de respuestas no deben registrarse en consola ni enviarse a
+servicios de analítica.
+
+
+12. FASE 6 - INVITACIONES
+=========================
+
+Pantallas:
+
+- Crear invitación.
+- Lista de invitaciones.
+- Detalle/estado de invitación.
+- Revocar invitación.
+- Preview público.
+- Responder cuestionario de invitación.
+
+El código/token debe mostrarse solamente cuando el backend lo devuelve tras
+crear la invitación. No almacenar tokens en estado global persistente.
+
+
+13. FASE 7 - TWINS
+==================
+
+Pantallas:
+
+- Estado sin twin.
+- Twin liberado.
+- Información autorizada.
+- Instagram condicionado por consentimiento de ambas personas.
+- Bloquear.
+- Reportar.
+- Valorar.
+
+No mostrar:
+
+- Email.
+- Fecha de nacimiento.
+- Orientación sexual.
+- Respuestas de cuestionarios.
+- Datos privados del amigo.
+
+
+14. FASE 8 - NOTIFICACIONES
+==========================
+
+Tareas:
+
+- Campana de notificaciones.
+- Lista responsive.
+- Marcar como leída.
+- Estado vacío.
+- Enlace contextual a twin o campaña.
+- No crear UI de mensajes.
+
+
+15. FASE 9 - DINÁMICA PARA PAREJAS
+==================================
+
+Pantallas:
+
+- Crear código de pareja.
+- Mostrar código una sola vez.
+- Unirse con código.
+- Lista de parejas.
+- Preguntas.
+- Respuestas sobre sí mismo.
+- Respuestas sobre la pareja.
+- Resultado recreativo.
+
+No mostrar respuestas privadas completas de la otra persona. Solo mostrar el
+resultado comparativo permitido.
+
+
+16. FASE 10 - PANEL ADMINISTRATIVO
+==================================
+
+Tareas:
+
+- Dashboard administrativo.
+- Listado de campañas.
+- Crear y editar campañas.
+- Cambiar estado de campaña.
+- Crear preguntas.
+- Asignar preguntas.
+- Mostrar confirmaciones.
+- Manejar errores de autorización.
+
+El frontend nunca debe considerar suficiente esconder un botón. El backend
+debe continuar validando ROLE_ADMIN.
+
+
+17. ESTADOS GLOBALES Y UX
+=========================
+
+Estados obligatorios por pantalla:
+
+- Loading inicial.
+- Loading de mutación.
+- Error recuperable.
+- Error de sesión.
+- Sin datos.
+- Éxito.
+- Reintentar.
+
+Mensajes:
+
+- En español.
+- Claros y breves.
+- Sin revelar detalles internos del backend.
+- Nunca incluir tokens, SQL, stack traces ni datos sensibles.
+
+
+18. ACCESIBILIDAD
+=================
+
+- Labels reales en todos los campos.
+- Navegación con teclado.
+- Focus visible.
+- aria-live para errores y éxitos.
+- Dialogs con focus trap.
+- Contraste AA.
+- Respeto de prefers-reduced-motion.
+- No depender solo del color.
+- Textos alternativos para imágenes.
+
+
+19. RENDIMIENTO
+==============
+
+- Code splitting por ruta.
+- Lazy loading de páginas administrativas.
+- TanStack Query con staleTime razonable.
+- Evitar requests duplicados.
+- Debounce en búsqueda de lugares.
+- No cargar respuestas completas innecesariamente.
+- Optimizar imágenes y fuentes.
+- Evitar estado global excesivo.
+- Usar skeletons en lugar de bloquear toda la pantalla.
+
+
+20. PRUEBAS
+==========
+
+Unitarias:
+
+- Validadores de formularios.
+- Parseo de ApiResponse.
+- Reglas de visibilidad de Instagram.
+- Estados de autenticación.
+
+Componentes:
+
+- Login.
+- Profile form.
+- Question renderer.
+- Invitation form.
+- Twin card.
+- Notification item.
+- Partner score.
+
+Integración:
+
+- Rutas protegidas.
+- Errores 401/403.
+- Flujo de invitación.
+- Flujo de cuestionario.
+
+Manual responsive:
+
+- 320px.
+- 375px.
+- 768px.
+- 1024px.
+- 1440px.
+
+
+21. DEPLOYMENT
+==============
+
+Desarrollo:
+
+- npm run dev.
+
+Producción:
+
+- npm run build.
+- Servir dist desde el mismo dominio o proxy inverso.
+- Mantener /api/v1 dirigido al backend.
+- Configurar fallback de SPA para rutas de React.
+- Configurar HTTPS.
+- Configurar cookies seguras en backend.
+- No exponer secretos en variables VITE_*.
+
+
+22. ORDEN DE IMPLEMENTACIÓN
+===========================
+
+1. Bootstrap Vite/React/TypeScript.
+2. Tailwind y sistema visual pastel.
+3. Layout responsive.
+4. Cliente API y sesión.
+5. Login, registro y OAuth.
+6. Onboarding y perfil.
+7. Campañas y cuestionarios.
+8. Invitaciones.
+9. Twins e interacciones.
+10. Notificaciones.
+11. Dinámica para parejas.
+12. Administración.
+13. Pruebas y accesibilidad.
+14. Build y deployment en el mismo servidor.
+
+
+23. CRITERIOS DE TERMINACIÓN
+============================
+
+- Frontend ubicado en cupido-front.
+- Build de producción exitoso.
+- Diseño responsive probado.
+- Rutas públicas y privadas funcionando.
+- Cookies y CSRF integrados correctamente.
+- Ningún JWT almacenado en localStorage.
+- Ningún secreto versionado.
+- Ningún dato sensible expuesto accidentalmente.
+- No existe chat ni mensajería.
+- Backend y frontend usan contratos tipados compatibles.
+- Pruebas frontend exitosas.
+- README de frontend documentado.

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { CheckCircle2, HeartHandshake, ShieldCheck } from 'lucide-react'
 import { Alert } from '@/components/feedback/Alert'
 import { LoadingState } from '@/components/feedback/LoadingState'
 import { Button } from '@/components/ui/Button'
@@ -49,17 +50,44 @@ export function ProfilePage({ onboarding = false }: { onboarding?: boolean }) {
   return (
     <div className="mx-auto grid max-w-3xl gap-6">
       <div>
-        <p className="text-sm font-medium text-rose-dark">
-          {onboarding ? 'Primeros pasos' : 'Tu información'}
-        </p>
-        <h1 className="mt-1 font-display text-4xl font-semibold text-ink">
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-rose-dark">
+            {onboarding ? 'Primeros pasos' : 'Tu información'}
+          </p>
+          {!onboarding && profile && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-mint px-3 py-1 text-xs font-semibold text-ink">
+              <CheckCircle2 size={14} /> Perfil completo
+            </span>
+          )}
+        </div>
+        <h1 className="mt-2 font-display text-4xl font-semibold text-ink">
           {onboarding ? 'Completa tu perfil' : 'Mi perfil'}
         </h1>
         <p className="mt-3 max-w-2xl text-muted">
           {onboarding
-            ? 'Completa estos pasos para preparar una experiencia de matching segura y pensada para ti.'
-            : 'Revisa y actualiza la información que compartes con Cupido.'}
+            ? 'Completa estos pasos para preparar una experiencia de matching segura y pensada para ti. Los campos marcados son necesarios.'
+            : 'Revisa y actualiza la información que compartes con Cupido. Tú decides qué datos mostrar.'}
         </p>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="flex gap-3 rounded-2xl border border-ink/10 bg-white p-4 shadow-sm">
+          <HeartHandshake className="mt-0.5 shrink-0 text-rose-dark" size={20} />
+          <div>
+            <p className="font-semibold text-ink">Matching con intención</p>
+            <p className="mt-1 text-sm leading-5 text-muted">
+              Tus preferencias ayudan a encontrar conexiones compatibles.
+            </p>
+          </div>
+        </div>
+        <div className="flex gap-3 rounded-2xl border border-ink/10 bg-white p-4 shadow-sm">
+          <ShieldCheck className="mt-0.5 shrink-0 text-rose-dark" size={20} />
+          <div>
+            <p className="font-semibold text-ink">Privacidad primero</p>
+            <p className="mt-1 text-sm leading-5 text-muted">
+              Puedes cambiar tus permisos y visibilidad cuando quieras.
+            </p>
+          </div>
+        </div>
       </div>
       <ProfileForm initialProfile={profile} onSaved={setProfile} onboarding={onboarding} />
       {!onboarding && (

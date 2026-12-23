@@ -1,11 +1,20 @@
 import type { PropsWithChildren } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { DesktopSidebar } from './DesktopSidebar'
 import { MobileBottomNav } from './MobileBottomNav'
 import { NotificationBell } from '@/components/notifications/NotificationBell'
+import { Button } from '@/components/ui/Button'
+import { useAuth } from '@/features/auth/useAuth'
 import logo from '@/assets/images/logocupido.png'
+import { LogOut } from 'lucide-react'
 
 export function AuthenticatedLayout({ children }: PropsWithChildren) {
+  const { logout } = useAuth()
+  const navigate = useNavigate()
+  async function handleLogout() {
+    await logout()
+    navigate('/login', { replace: true })
+  }
   return (
     <div className="min-h-screen bg-cream text-ink">
       <header className="border-b border-blush/80 bg-cream/90 backdrop-blur">
@@ -16,6 +25,10 @@ export function AuthenticatedLayout({ children }: PropsWithChildren) {
           <div className="flex items-center gap-2">
             <NotificationBell />
             <span className="hidden text-sm text-muted sm:block">Tu espacio seguro</span>
+            <Button className="ml-1" onClick={() => void handleLogout()} size="sm" variant="ghost">
+              <LogOut size={16} />
+              <span className="hidden sm:inline">Cerrar sesión</span>
+            </Button>
           </div>
         </div>
       </header>

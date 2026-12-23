@@ -1,7 +1,7 @@
-import { Heart } from 'lucide-react'
 import { Outlet } from 'react-router-dom'
 import { Link } from 'react-router-dom'
 import type { PropsWithChildren } from 'react'
+import logo from '@/assets/images/logocupido.png'
 
 export function PublicLayout({ children }: PropsWithChildren) {
   return (
@@ -9,10 +9,7 @@ export function PublicLayout({ children }: PropsWithChildren) {
       <header className="border-b border-blush/80 bg-cream/90 backdrop-blur">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
           <Link className="flex items-center gap-2.5" to="/">
-            <span className="grid size-10 place-items-center rounded-2xl bg-blush text-rose-dark shadow-soft">
-              <Heart aria-hidden="true" className="fill-current" size={19} />
-            </span>
-            <span className="font-display text-2xl font-semibold tracking-tight">Cupido</span>
+            <img alt="Cupido" className="h-10 w-auto object-contain" src={logo} />
           </Link>
           <nav aria-label="Navegación principal" className="flex items-center gap-2 sm:gap-4">
             <Link

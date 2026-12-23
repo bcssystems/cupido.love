@@ -1,6 +1,7 @@
-import { ClipboardList, FolderKanban, LayoutDashboard, PlusCircle, ShieldCheck } from 'lucide-react'
+import { ClipboardList, FolderKanban, LayoutDashboard, PlusCircle } from 'lucide-react'
 import type { PropsWithChildren } from 'react'
 import { NavLink } from 'react-router-dom'
+import logo from '@/assets/images/logocupido.png'
 
 const links = [
   { to: '/admin', label: 'Resumen', icon: LayoutDashboard, end: true },
@@ -16,9 +17,7 @@ export function AdminLayout({ children }: PropsWithChildren) {
       <header className="border-b border-blush/80 bg-cream/90">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
           <div className="flex items-center gap-3">
-            <span className="grid size-10 place-items-center rounded-2xl bg-rose-dark text-white">
-              <ShieldCheck size={19} />
-            </span>
+            <img alt="Cupido" className="h-11 w-auto object-contain" src={logo} />
             <div>
               <p className="font-display text-2xl font-semibold">Cupido</p>
               <p className="text-xs text-muted">Panel administrativo</p>

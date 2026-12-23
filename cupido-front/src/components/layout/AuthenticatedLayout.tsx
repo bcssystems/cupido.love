@@ -1,4 +1,4 @@
-import { Heart, LogOut } from 'lucide-react'
+import { LogOut } from 'lucide-react'
 import type { PropsWithChildren } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { DesktopSidebar } from './DesktopSidebar'
@@ -6,6 +6,7 @@ import { MobileBottomNav } from './MobileBottomNav'
 import { NotificationBell } from '@/components/notifications/NotificationBell'
 import { Button } from '@/components/ui/Button'
 import { useAuth } from '@/features/auth/useAuth'
+import icon from '@/assets/images/iconocupido.png'
 
 export function AuthenticatedLayout({ children }: PropsWithChildren) {
   const { logout } = useAuth()
@@ -19,9 +20,7 @@ export function AuthenticatedLayout({ children }: PropsWithChildren) {
       <header className="border-b border-blush/80 bg-cream/90 backdrop-blur">
         <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
           <div className="flex items-center gap-2.5">
-            <span className="grid size-10 place-items-center rounded-2xl bg-blush text-rose-dark shadow-soft">
-              <Heart aria-hidden="true" className="fill-current" size={19} />
-            </span>
+            <img alt="Cupido" className="size-11 object-contain" src={icon} />
             <span className="font-display text-2xl font-semibold tracking-tight">Cupido</span>
           </div>
           <div className="flex items-center gap-2">

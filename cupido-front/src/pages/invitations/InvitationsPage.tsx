@@ -118,13 +118,7 @@ function CreateInvitationForm({
   onCreated: (invitation: InvitationResponse) => void
 }) {
   const { showToast } = useToast()
-  const [minimumExpiry] = useState(() => new Date(Date.now() + 60 * 60 * 1000))
   const maxExpiry = new Date(campaign.registrationEndsAt)
-  const defaultExpiry = new Date(
-    Math.min(minimumExpiry.getTime() + 5 * 24 * 60 * 60 * 1000, maxExpiry.getTime()),
-  )
-  const [expiryMode, setExpiryMode] = useState<'five-days' | 'season' | 'custom'>('five-days')
-  const [expiresAt, setExpiresAt] = useState(toLocalDateTime(defaultExpiry))
   const [maxResponses, setMaxResponses] = useState('5')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -133,10 +127,9 @@ function CreateInvitationForm({
     setError('')
     setLoading(true)
     try {
-      const selectedExpiry = expiryMode === 'season' ? maxExpiry : new Date(expiresAt)
       const result = await invitationApi.create({
         campaignId: campaign.campaignId,
-        expiresAt: selectedExpiry.toISOString(),
+        expiresAt: maxExpiry.toISOString(),
         maxResponses: Number(maxResponses),
       })
       onCreated(result)
@@ -163,31 +156,12 @@ function CreateInvitationForm({
         </Alert>
       )}
       <form className="grid gap-4 sm:grid-cols-2" onSubmit={submit}>
-        <div className="grid gap-2">
-          <label className="text-sm font-medium text-ink" htmlFor="invitationExpiryMode">
-            Duración del enlace
-          </label>
-          <select
-            className="min-h-11 rounded-xl border border-ink/15 bg-white px-3 text-sm"
-            id="invitationExpiryMode"
-            onChange={(event) => setExpiryMode(event.target.value as typeof expiryMode)}
-            value={expiryMode}
-          >
-            <option value="five-days">5 días (recomendado)</option>
-            <option value="season">Toda la temporada</option>
-            <option value="custom">Elegir fecha</option>
-          </select>
-          {expiryMode === 'custom' && (
-            <Input
-              id="invitationExpiresAt"
-              label="Fecha de expiración"
-              max={toLocalDateTime(maxExpiry)}
-              min={toLocalDateTime(minimumExpiry)}
-              onChange={(event) => setExpiresAt(event.target.value)}
-              type="datetime-local"
-              value={expiresAt}
-            />
-          )}
+        <div className="rounded-2xl bg-sage/50 p-4 text-sm leading-6 text-ink">
+          <p className="font-semibold">Duración de la invitación</p>
+          <p className="mt-1 text-muted">
+            El enlace permanecerá activo durante toda la temporada, hasta el cierre de registros de
+            la campaña.
+          </p>
         </div>
         <Input
           id="maxResponses"
@@ -280,10 +254,6 @@ function NewInvitationCard({ url }: { url: string }) {
       </p>
     </Card>
   )
-}
-function toLocalDateTime(date: Date) {
-  const offset = date.getTimezoneOffset() * 60000
-  return new Date(date.getTime() - offset).toISOString().slice(0, 16)
 }
 function formatDate(value: string) {
   return new Intl.DateTimeFormat('es', { dateStyle: 'medium', timeStyle: 'short' }).format(

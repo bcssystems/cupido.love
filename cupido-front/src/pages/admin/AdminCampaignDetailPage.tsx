@@ -124,7 +124,7 @@ export function AdminCampaignDetailPage() {
         <p className="text-sm leading-6 text-muted">
           Las transiciones son deliberadas y siempre se validan nuevamente en el backend.
         </p>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="flex flex-wrap items-center gap-3">
           {available.map((status) => (
             <Button key={status} onClick={() => setTransition(status)}>
               Cambiar a {label(status)}
@@ -133,13 +133,13 @@ export function AdminCampaignDetailPage() {
           {available.length === 0 && (
             <p className="text-sm text-muted">No hay transiciones disponibles desde este estado.</p>
           )}
+          <Link
+            className="inline-flex min-h-11 items-center justify-center rounded-xl border border-ink/15 px-4 text-sm font-semibold text-ink transition hover:border-rose-dark hover:text-rose-dark"
+            to={`/admin/campaigns/${campaign.campaignId}/edit`}
+          >
+            Editar datos de la campaña
+          </Link>
         </div>
-        <Link
-          className="text-sm font-semibold text-rose-dark hover:underline"
-          to={`/admin/campaigns/${campaign.campaignId}/edit`}
-        >
-          Editar datos de la campaña
-        </Link>
       </Card>
       <Card className="grid gap-4 p-6">
         <h2 className="font-display text-2xl font-semibold">Preguntas</h2>

@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Alert } from '@/components/feedback/Alert'
 import { LoadingState } from '@/components/feedback/LoadingState'
 import { Card } from '@/components/ui/Card'
+import { RetryAlert } from '@/components/feedback/RetryAlert'
 import { adminApi } from '@/features/admin/admin.api'
 import type { QuestionResponse } from '@/features/questionnaire/questionnaire.types'
 
@@ -10,13 +11,18 @@ export function AdminQuestionsPage() {
   const [questions, setQuestions] = useState<QuestionResponse[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  useEffect(() => {
+  const load = useCallback(() => {
+    setLoading(true)
+    setError('')
     adminApi
       .listQuestions()
       .then(setQuestions)
       .catch(() => setError('No pudimos cargar las preguntas.'))
       .finally(() => setLoading(false))
   }, [])
+  useEffect(() => {
+    queueMicrotask(() => void load())
+  }, [load])
   if (loading) return <LoadingState label="Cargando preguntas..." />
   return (
     <div className="grid gap-6">
@@ -32,11 +38,7 @@ export function AdminQuestionsPage() {
           Nueva pregunta
         </Link>
       </div>
-      {error && (
-        <Alert title="Error" tone="error">
-          {error}
-        </Alert>
-      )}
+      {error && <RetryAlert message={error} onRetry={() => void load()} />}
       {questions.length === 0 ? (
         <Alert title="No hay preguntas">Crea la primera pregunta para usarla en una campaña.</Alert>
       ) : (

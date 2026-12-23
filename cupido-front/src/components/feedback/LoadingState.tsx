@@ -4,6 +4,7 @@ export function LoadingState({ label = 'Cargando...' }: { label?: string }) {
   return (
     <div
       aria-label={label}
+      aria-live="polite"
       className="flex min-h-32 items-center justify-center gap-3 text-sm text-muted"
       role="status"
     >

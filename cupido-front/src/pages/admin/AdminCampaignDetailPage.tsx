@@ -1,0 +1,146 @@
+import { useCallback, useEffect, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { Alert } from '@/components/feedback/Alert'
+import { CampaignStatusBadge } from '@/components/admin/CampaignStatusBadge'
+import { CampaignTransitionDialog } from '@/components/admin/CampaignTransitionDialog'
+import { LoadingState } from '@/components/feedback/LoadingState'
+import { Button } from '@/components/ui/Button'
+import { Card } from '@/components/ui/Card'
+import { campaignApi } from '@/features/campaigns/campaign.api'
+import { adminApi } from '@/features/admin/admin.api'
+import type { CampaignResponse, CampaignStatus } from '@/features/campaigns/campaign.types'
+import { ApiError } from '@/lib/errors'
+
+const nextStatuses: Partial<Record<CampaignStatus, CampaignStatus[]>> = {
+  DRAFT: ['OPEN'],
+  OPEN: ['CLOSED'],
+  CLOSED: ['MATCHING'],
+  MATCHING: ['RELEASED'],
+  RELEASED: ['ARCHIVED'],
+}
+export function AdminCampaignDetailPage() {
+  const { campaignId = '' } = useParams<{ campaignId: string }>()
+  const [campaign, setCampaign] = useState<CampaignResponse | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [transition, setTransition] = useState<CampaignStatus | null>(null)
+  const load = useCallback(
+    () =>
+      campaignApi
+        .getActive()
+        .then((result) => {
+          if (result.campaignId !== campaignId) throw new Error('not-found')
+          setCampaign(result)
+        })
+        .catch((requestError) =>
+          setError(
+            requestError instanceof ApiError && requestError.status === 403
+              ? requestError.message
+              : 'No encontramos esta campaña administrativa.',
+          ),
+        )
+        .finally(() => setLoading(false)),
+    [campaignId],
+  )
+  useEffect(() => {
+    void load()
+  }, [load])
+  async function confirmTransition() {
+    if (!transition) return
+    try {
+      setCampaign(await adminApi.transitionCampaign(campaignId, transition))
+      setTransition(null)
+    } catch (requestError) {
+      setError(
+        requestError instanceof ApiError && requestError.status === 409
+          ? 'La transición no es válida para el estado actual.'
+          : 'No pudimos cambiar el estado de la campaña.',
+      )
+      setTransition(null)
+    }
+  }
+  if (loading) return <LoadingState label="Cargando campaña..." />
+  if (error || !campaign)
+    return (
+      <div className="mx-auto max-w-lg">
+        <Alert title="Campaña no disponible" tone="error">
+          {error || 'No encontramos esta campaña.'}
+        </Alert>
+        <Link className="mt-4 inline-block text-sm text-rose-dark hover:underline" to="/admin">
+          Volver al resumen
+        </Link>
+      </div>
+    )
+  const available = nextStatuses[campaign.status] || []
+  return (
+    <div className="mx-auto grid max-w-3xl gap-6">
+      <Link className="text-sm font-medium text-rose-dark hover:underline" to="/admin">
+        ← Volver al resumen
+      </Link>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <p className="text-sm text-muted">Campaña</p>
+          <h1 className="mt-1 font-display text-4xl font-semibold">{campaign.name}</h1>
+          <p className="mt-2 text-sm text-muted">/{campaign.slug}</p>
+        </div>
+        <CampaignStatusBadge status={campaign.status} />
+      </div>
+      {error && (
+        <Alert title="No pudimos completar la acción" tone="error">
+          {error}
+        </Alert>
+      )}
+      <Card className="grid gap-5 p-6">
+        <h2 className="font-display text-2xl font-semibold">Estado de la campaña</h2>
+        <p className="text-sm leading-6 text-muted">
+          Las transiciones son deliberadas y siempre se validan nuevamente en el backend.
+        </p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {available.map((status) => (
+            <Button key={status} onClick={() => setTransition(status)}>
+              Cambiar a {label(status)}
+            </Button>
+          ))}
+          {available.length === 0 && (
+            <p className="text-sm text-muted">No hay transiciones disponibles desde este estado.</p>
+          )}
+        </div>
+        <Link
+          className="text-sm font-semibold text-rose-dark hover:underline"
+          to={`/admin/campaigns/${campaign.campaignId}/edit`}
+        >
+          Editar datos de la campaña
+        </Link>
+      </Card>
+      <Card className="grid gap-4 p-6">
+        <h2 className="font-display text-2xl font-semibold">Preguntas</h2>
+        <p className="text-sm leading-6 text-muted">
+          Crea una pregunta y asígnala inmediatamente a esta campaña.
+        </p>
+        <Link to={`/admin/campaigns/${campaign.campaignId}/questions/new`}>
+          <Button variant="secondary">Crear y asignar pregunta</Button>
+        </Link>
+        <p className="rounded-2xl bg-lavender p-4 text-sm leading-6 text-muted">
+          El backend todavía no expone un listado administrativo de preguntas asignadas. Podrás ver
+          el resultado al consultar la campaña pública.
+        </p>
+      </Card>
+      <CampaignTransitionDialog
+        onClose={() => setTransition(null)}
+        onConfirm={confirmTransition}
+        open={Boolean(transition)}
+        status={transition || 'DRAFT'}
+      />
+    </div>
+  )
+}
+function label(status: CampaignStatus) {
+  return {
+    DRAFT: 'borrador',
+    OPEN: 'abrir',
+    CLOSED: 'cerrar',
+    MATCHING: 'iniciar matching',
+    RELEASED: 'liberar resultados',
+    ARCHIVED: 'archivar',
+  }[status]
+}

@@ -1,5 +1,5 @@
 import { HeartPulse } from 'lucide-react'
-import { Link, Route, Routes } from 'react-router-dom'
+import { Link, Outlet, Route, Routes } from 'react-router-dom'
 import { PublicLayout } from '@/components/layout/PublicLayout'
 import { AuthenticatedLayout } from '@/components/layout/AuthenticatedLayout'
 import { ProtectedRoute } from './ProtectedRoute'
@@ -18,6 +18,12 @@ import { TwinsPage } from '@/pages/twins/TwinsPage'
 import { NotificationsPage } from '@/pages/notifications/NotificationsPage'
 import { PartnerPairsPage } from '@/pages/partnerPairs/PartnerPairsPage'
 import { PartnerPairDetailPage } from '@/pages/partnerPairs/PartnerPairDetailPage'
+import { AdminRoute } from './AdminRoute'
+import { AdminLayout } from '@/components/admin/AdminLayout'
+import { AdminDashboardPage } from '@/pages/admin/AdminDashboardPage'
+import { AdminCampaignFormPage } from '@/pages/admin/AdminCampaignFormPage'
+import { AdminCampaignDetailPage } from '@/pages/admin/AdminCampaignDetailPage'
+import { AdminQuestionFormPage } from '@/pages/admin/AdminQuestionFormPage'
 
 function NotFoundPage() {
   return (
@@ -125,6 +131,27 @@ export function App() {
             </AuthenticatedLayout>
           }
         />
+      </Route>
+      <Route element={<ProtectedRoute />}>
+        <Route
+          element={
+            <AdminRoute>
+              <AdminLayout>
+                <Outlet />
+              </AdminLayout>
+            </AdminRoute>
+          }
+        >
+          <Route path="/admin" element={<AdminDashboardPage />} />
+          <Route path="/admin/campaigns/new" element={<AdminCampaignFormPage />} />
+          <Route path="/admin/campaigns/:campaignId" element={<AdminCampaignDetailPage />} />
+          <Route path="/admin/campaigns/:campaignId/edit" element={<AdminCampaignFormPage />} />
+          <Route
+            path="/admin/campaigns/:campaignId/questions/new"
+            element={<AdminQuestionFormPage />}
+          />
+          <Route path="/admin/questions/new" element={<AdminQuestionFormPage />} />
+        </Route>
       </Route>
       <Route element={<PublicLayout />}>
         <Route path="*" element={<NotFoundPage />} />

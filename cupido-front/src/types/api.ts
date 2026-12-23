@@ -10,6 +10,7 @@ export interface UserResponse {
   email: string
   displayName: string | null
   timezone: string
+  role?: 'USER' | 'ADMIN'
 }
 
 export interface ApiErrorShape {

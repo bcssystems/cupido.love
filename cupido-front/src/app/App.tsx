@@ -14,6 +14,7 @@ import { CampaignPage } from '@/pages/campaigns/CampaignPage'
 import { QuestionnairePage } from '@/pages/campaigns/QuestionnairePage'
 import { InvitationPage } from '@/pages/invitations/InvitationPage'
 import { InvitationsPage } from '@/pages/invitations/InvitationsPage'
+import { TwinsPage } from '@/pages/twins/TwinsPage'
 
 function NotFoundPage() {
   return (
@@ -93,7 +94,7 @@ export function App() {
           path="/app/twins"
           element={
             <AuthenticatedLayout>
-              <div>Twins próximamente</div>
+              <TwinsPage />
             </AuthenticatedLayout>
           }
         />

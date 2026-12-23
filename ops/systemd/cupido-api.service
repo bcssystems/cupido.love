@@ -10,7 +10,7 @@ Group=cupido
 WorkingDirectory=/var/www/cupido/cupido-api
 EnvironmentFile=/etc/cupido/cupido.env
 Environment=SPRING_PROFILES_ACTIVE=prod
-Environment=SERVER_PORT=8080
+Environment=SERVER_PORT=8081
 ExecStart=/usr/bin/java -XX:MaxRAMPercentage=75 -jar /var/www/cupido/cupido-api/target/cupido-0.0.1-SNAPSHOT.jar
 SuccessExitStatus=143
 Restart=on-failure

@@ -83,7 +83,7 @@ Spring Boot y espera el health check antes de recargar Nginx.
 - Ejecuta backups cifrados y prueba restauraciones periódicamente.
 - Flyway ejecuta las migraciones al iniciar la API.
 - Antes de migraciones importantes, crea un backup y prepara rollback.
-- No expongas PostgreSQL ni el puerto 8080 a Internet.
+- No expongas PostgreSQL ni el puerto 8081 a Internet.
 
 ## CI
 

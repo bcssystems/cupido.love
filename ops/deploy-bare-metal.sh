@@ -20,7 +20,7 @@ sudo nginx -t
 sudo systemctl restart "$SERVICE"
 
 for attempt in {1..20}; do
-  if curl --fail --silent --show-error http://127.0.0.1:8080/api/v1/health >/dev/null; then
+  if curl --fail --silent --show-error http://127.0.0.1:8081/api/v1/health >/dev/null; then
     sudo systemctl reload nginx
     echo "Cupido desplegado correctamente."
     exit 0

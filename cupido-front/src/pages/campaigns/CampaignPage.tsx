@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom'
 import { Alert } from '@/components/feedback/Alert'
 import { LoadingState } from '@/components/feedback/LoadingState'
 import { Badge } from '@/components/ui/Badge'
-import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { campaignApi } from '@/features/campaigns/campaign.api'
 import type { CampaignResponse } from '@/features/campaigns/campaign.types'
@@ -57,14 +56,12 @@ export function CampaignPage() {
           />
         </div>
         {canAnswer ? (
-          <Button>
-            <Link
-              className="flex items-center justify-center gap-2"
-              to={`/app/campaign/${campaign.slug}/form`}
-            >
-              Responder cuestionario <ChevronRight aria-hidden="true" size={18} />
-            </Link>
-          </Button>
+          <Link
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-rose-dark px-4 text-sm font-semibold text-white transition-colors hover:bg-rose-dark/90 focus-visible:outline-rose-dark"
+            to={`/app/campaign/${campaign.slug}/form`}
+          >
+            Responder cuestionario <ChevronRight aria-hidden="true" size={18} />
+          </Link>
         ) : (
           <Alert title="El cuestionario aún no está disponible">
             Podrás responder cuando la campaña se encuentre abierta.

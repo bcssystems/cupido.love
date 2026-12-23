@@ -1,35 +1,21 @@
-import { LogOut } from 'lucide-react'
 import type { PropsWithChildren } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { DesktopSidebar } from './DesktopSidebar'
 import { MobileBottomNav } from './MobileBottomNav'
 import { NotificationBell } from '@/components/notifications/NotificationBell'
-import { Button } from '@/components/ui/Button'
-import { useAuth } from '@/features/auth/useAuth'
-import icon from '@/assets/images/iconocupido.png'
+import logo from '@/assets/images/logocupido.png'
 
 export function AuthenticatedLayout({ children }: PropsWithChildren) {
-  const { logout } = useAuth()
-  const navigate = useNavigate()
-  async function handleLogout() {
-    await logout()
-    navigate('/login', { replace: true })
-  }
   return (
     <div className="min-h-screen bg-cream text-ink">
       <header className="border-b border-blush/80 bg-cream/90 backdrop-blur">
         <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
-          <div className="flex items-center gap-2.5">
-            <img alt="Cupido" className="size-11 object-contain" src={icon} />
-            <span className="font-display text-2xl font-semibold tracking-tight">Cupido</span>
-          </div>
+          <Link aria-label="Volver a la landing de Cupido" className="flex items-center" to="/">
+            <img alt="Cupido" className="h-11 w-auto object-contain" src={logo} />
+          </Link>
           <div className="flex items-center gap-2">
             <NotificationBell />
             <span className="hidden text-sm text-muted sm:block">Tu espacio seguro</span>
-            <Button className="ml-1" onClick={() => void handleLogout()} size="sm" variant="ghost">
-              <LogOut size={16} />
-              <span className="hidden sm:inline">Cerrar sesión</span>
-            </Button>
           </div>
         </div>
       </header>

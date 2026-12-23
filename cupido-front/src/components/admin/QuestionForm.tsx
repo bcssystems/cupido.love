@@ -63,8 +63,8 @@ export function QuestionForm({
   function submit(event: React.FormEvent) {
     event.preventDefault()
     const next: Record<string, string> = {}
-    if (!code.trim() || !/^[a-z0-9_-]+$/.test(code))
-      next.code = 'Usa letras minúsculas, números, guiones o guion bajo.'
+    if (!code.trim() || !/^[a-z0-9_]+$/.test(code))
+      next.code = 'Usa letras minúsculas, números o guion bajo (_).'
     if (!prompt.trim()) next.prompt = 'El texto de la pregunta es obligatorio.'
     if (
       choice &&
@@ -95,7 +95,11 @@ export function QuestionForm({
         <Input
           disabled={Boolean(initial)}
           error={errors.code}
-          hint={initial ? 'El código no puede modificarse.' : 'Debe ser estable y único.'}
+          hint={
+            initial
+              ? 'El código no puede modificarse.'
+              : 'Solo letras minúsculas, números y guion bajo (_).'
+          }
           id="question-code"
           label="Código"
           maxLength={100}

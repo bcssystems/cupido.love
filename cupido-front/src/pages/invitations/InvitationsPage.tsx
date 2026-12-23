@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Check, Copy, Link2, Plus, RotateCcw, Trash2 } from 'lucide-react'
+import { Check, Copy, Download, Link2, Plus, RotateCcw, Share2, Trash2 } from 'lucide-react'
 import { Alert } from '@/components/feedback/Alert'
 import { EmptyState } from '@/components/feedback/EmptyState'
 import { LoadingState } from '@/components/feedback/LoadingState'
@@ -13,6 +13,7 @@ import type { CampaignResponse } from '@/features/campaigns/campaign.types'
 import { invitationApi } from '@/features/invitations/invitation.api'
 import type { InvitationResponse } from '@/features/invitations/invitation.types'
 import { ApiError } from '@/lib/errors'
+import cupidoIcon from '@/assets/images/iconocupido.png'
 
 export function InvitationsPage() {
   const [campaign, setCampaign] = useState<CampaignResponse | null>(null)
@@ -146,9 +147,6 @@ function CreateInvitationForm({
     <Card className="grid gap-5 border-rose/50 p-6">
       <div>
         <h2 className="font-display text-2xl font-semibold text-ink">Crear invitación</h2>
-        <p className="mt-2 text-sm text-muted">
-          La invitación debe expirar antes del cierre de respuestas de la campaña.
-        </p>
       </div>
       {error && (
         <Alert title="No pudimos crearla" tone="error">
@@ -234,9 +232,73 @@ function InvitationCard({
 }
 function NewInvitationCard({ url }: { url: string }) {
   const [copied, setCopied] = useState(false)
+  const [imageUrl, setImageUrl] = useState('')
+  useEffect(() => {
+    let generatedUrl = ''
+    const canvas = document.createElement('canvas')
+    canvas.width = 1080
+    canvas.height = 1350
+    const context = canvas.getContext('2d')
+    if (!context) return
+    const gradient = context.createLinearGradient(0, 0, canvas.width, canvas.height)
+    gradient.addColorStop(0, '#fff4f1')
+    gradient.addColorStop(1, '#eadff4')
+    context.fillStyle = gradient
+    context.fillRect(0, 0, canvas.width, canvas.height)
+    context.fillStyle = '#47213d'
+    context.textAlign = 'center'
+    context.font = '600 54px Georgia'
+    context.fillText('Una invitación especial', canvas.width / 2, 180)
+    context.font = '700 92px Georgia'
+    context.fillText('Cupido', canvas.width / 2, 290)
+    context.font = '400 38px Arial'
+    context.fillStyle = '#754f6a'
+    context.fillText('Ayúdame a descubrir conexiones', canvas.width / 2, 1040)
+    context.fillText('con intención y cariño.', canvas.width / 2, 1095)
+    context.font = '600 42px Arial'
+    context.fillStyle = '#be3f68'
+    context.fillText('Enlace en mi perfil ↓', canvas.width / 2, 1190)
+    const image = new Image()
+    image.onload = () => {
+      context.drawImage(image, 390, 360, 300, 300)
+      canvas.toBlob((blob) => {
+        if (blob) {
+          generatedUrl = URL.createObjectURL(blob)
+          setImageUrl(generatedUrl)
+        }
+      }, 'image/png')
+    }
+    image.src = cupidoIcon
+    return () => {
+      if (generatedUrl) URL.revokeObjectURL(generatedUrl)
+    }
+  }, [])
   const copy = async () => {
     await navigator.clipboard.writeText(url)
     setCopied(true)
+  }
+  const share = async () => {
+    await navigator.clipboard.writeText(url)
+    const supportsShare = 'share' in navigator
+    if (imageUrl && supportsShare) {
+      const blob = await fetch(imageUrl).then((response) => response.blob())
+      const file = new File([blob], 'invitacion-cupido.png', { type: 'image/png' })
+      if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          title: 'Mi invitación de Cupido',
+          text: 'Responde aquí:',
+          url,
+          files: [file],
+        })
+        return
+      }
+    }
+    if (imageUrl) {
+      const anchor = document.createElement('a')
+      anchor.href = imageUrl
+      anchor.download = 'invitacion-cupido.png'
+      anchor.click()
+    }
   }
   return (
     <Card className="grid gap-3 border-success/30 bg-sage/40 p-5">
@@ -245,10 +307,23 @@ function NewInvitationCard({ url }: { url: string }) {
         Tu enlace está listo
       </p>
       <p className="break-all rounded-xl bg-white/80 p-3 text-sm text-ink">{url}</p>
-      <Button className="w-fit" onClick={() => void copy()} variant="secondary">
-        {copied ? <Check size={17} /> : <Copy size={17} />}
-        {copied ? 'Copiado' : 'Copiar enlace'}
-      </Button>
+      {imageUrl && (
+        <img
+          alt="Invitación visual de Cupido"
+          className="mx-auto w-full max-w-sm rounded-2xl shadow-soft"
+          src={imageUrl}
+        />
+      )}
+      <div className="flex flex-wrap gap-3">
+        <Button onClick={() => void copy()} variant="secondary">
+          {copied ? <Check size={17} /> : <Copy size={17} />}
+          {copied ? 'Enlace copiado' : 'Copiar enlace'}
+        </Button>
+        <Button onClick={() => void share()} variant="secondary">
+          {'share' in navigator ? <Share2 size={17} /> : <Download size={17} />}
+          {'share' in navigator ? 'Compartir en Instagram' : 'Descargar imagen'}
+        </Button>
+      </div>
       <p className="text-xs text-muted">
         Por seguridad, este enlace solo se muestra aquí después de crear la invitación.
       </p>

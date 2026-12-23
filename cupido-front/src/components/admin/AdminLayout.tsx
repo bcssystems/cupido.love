@@ -29,7 +29,7 @@ export function AdminLayout({ children }: PropsWithChildren) {
         </div>
       </header>
       <div className="mx-auto flex max-w-7xl gap-6 px-5 py-6 sm:px-8 lg:py-8">
-        <aside className="hidden w-64 shrink-0 rounded-3xl border border-white/80 bg-white/70 p-3 shadow-soft md:block">
+        <aside className="sticky top-6 hidden h-fit w-64 shrink-0 self-start rounded-3xl border border-white/80 bg-white/70 p-3 shadow-soft md:block">
           <nav aria-label="Navegación administrativa" className="grid gap-1">
             {links.map(({ end, icon: Icon, label, to }) => (
               <NavLink

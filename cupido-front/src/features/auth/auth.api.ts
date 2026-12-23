@@ -7,6 +7,7 @@ export interface RegisterPayload {
 }
 
 export const authApi = {
+  signupStatus: () => apiRequest<{ ready: boolean }>('/auth/signup/status'),
   getMe: () => apiRequest<UserResponse>('/users/me'),
   register: (payload: RegisterPayload) =>
     apiRequest<UserResponse>('/auth/register', { method: 'POST', body: payload }),

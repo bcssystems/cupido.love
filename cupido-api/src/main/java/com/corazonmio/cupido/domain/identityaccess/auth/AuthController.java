@@ -2,6 +2,7 @@ package com.corazonmio.cupido.domain.identityaccess.auth;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.CookieValue;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -15,9 +16,11 @@ import com.corazonmio.cupido.domain.identityaccess.auth.record.RegisterCommand;
 import com.corazonmio.cupido.domain.identityaccess.cookie.CookieService;
 import com.corazonmio.cupido.domain.identityaccess.cookie.CookieServiceImpl;
 import com.corazonmio.cupido.domain.identityaccess.token.exception.InvalidTokenException;
+import com.corazonmio.cupido.domain.identityaccess.token.TokenService;
 import com.corazonmio.cupido.domain.identityaccess.user.dto.response.UserResponse;
 
 import jakarta.servlet.http.HttpServletResponse;
+import java.util.Map;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -27,6 +30,7 @@ import lombok.RequiredArgsConstructor;
 public class AuthController {
     private final AuthService authService;
     private final CookieService cookieService;
+    private final TokenService tokenService;
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
@@ -40,6 +44,20 @@ public class AuthController {
         cookieService.setAuthCookies(response,
                 result.tokens().accessToken(), result.tokens().refreshToken());
         return UserResponse.from(result.user());
+    }
+
+    @GetMapping("/signup/status")
+    public Map<String, Boolean> signupStatus(
+            @CookieValue(name = CookieServiceImpl.SIGNUP_COOKIE, required = false) String signupToken,
+            HttpServletResponse response) {
+        if (signupToken == null || signupToken.isBlank()) return Map.of("ready", false);
+        try {
+            tokenService.verifySignupToken(signupToken);
+            return Map.of("ready", true);
+        } catch (InvalidTokenException ex) {
+            cookieService.clearSignupCookie(response);
+            return Map.of("ready", false);
+        }
     }
 
     @PostMapping("/refresh")

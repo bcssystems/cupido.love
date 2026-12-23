@@ -1,5 +1,6 @@
-import { Bell, Heart, Home, Link2, UserRound, UsersRound } from 'lucide-react'
+import { Bell, Heart, Home, Link2, ShieldCheck, UserRound, UsersRound } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
+import { useAuth } from '@/features/auth/useAuth'
 
 const items = [
   { label: 'Inicio', to: '/app', icon: Home },
@@ -11,10 +12,15 @@ const items = [
 ]
 
 export function DesktopSidebar() {
+  const { user } = useAuth()
+  const navigation =
+    user?.role === 'ADMIN'
+      ? [...items, { label: 'Administración', to: '/admin', icon: ShieldCheck }]
+      : items
   return (
     <aside className="hidden w-64 shrink-0 rounded-3xl border border-white/80 bg-white/70 p-3 shadow-soft lg:block">
       <nav aria-label="Navegación de usuario" className="grid gap-1">
-        {items.map(({ icon: Icon, label, to }) => (
+        {navigation.map(({ icon: Icon, label, to }) => (
           <NavLink
             className={({ isActive }) =>
               `flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium ${isActive ? 'bg-blush text-rose-dark' : 'text-muted hover:bg-blush/60'}`

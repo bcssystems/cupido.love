@@ -10,6 +10,9 @@ import { SessionExpiredPage } from '@/pages/auth/SessionExpiredPage'
 import { DashboardPage } from '@/pages/app/DashboardPage'
 import { HealthPage } from '@/pages/HealthPage'
 import { ProfilePage } from '@/pages/profile/ProfilePage'
+import { CampaignPage } from '@/pages/campaigns/CampaignPage'
+import { QuestionnairePage } from '@/pages/campaigns/QuestionnairePage'
+import { InvitationPage } from '@/pages/invitations/InvitationPage'
 
 function NotFoundPage() {
   return (
@@ -33,6 +36,8 @@ export function App() {
         <Route path="/signup" element={<RegisterPage />} />
         <Route path="/auth/error" element={<AuthErrorPage />} />
         <Route path="/auth/session-expired" element={<SessionExpiredPage />} />
+        <Route path="/invite/:token" element={<InvitationPage />} />
+        <Route path="/invite/:token/form" element={<QuestionnairePage invitationToken />} />
       </Route>
       <Route element={<ProtectedRoute />}>
         <Route
@@ -56,6 +61,22 @@ export function App() {
           element={
             <AuthenticatedLayout>
               <ProfilePage />
+            </AuthenticatedLayout>
+          }
+        />
+        <Route
+          path="/app/campaign"
+          element={
+            <AuthenticatedLayout>
+              <CampaignPage />
+            </AuthenticatedLayout>
+          }
+        />
+        <Route
+          path="/app/campaign/:slug/form"
+          element={
+            <AuthenticatedLayout>
+              <QuestionnairePage />
             </AuthenticatedLayout>
           }
         />

@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,7 +42,7 @@ public class CampaignServiceImpl implements CampaignService {
     @Override
     @Transactional
     public Campaign update(UUID campaignId, UpdateCampaignCommand command) {
-        Campaign campaign = getById(campaignId);
+        Campaign campaign = findById(campaignId);
         if (campaign.getStatus() == CampaignStatus.RELEASED || campaign.getStatus() == CampaignStatus.ARCHIVED) {
             throw new InvalidCampaignException("Released or archived campaigns cannot be modified");
         }
@@ -74,14 +75,26 @@ public class CampaignServiceImpl implements CampaignService {
     @Override
     @Transactional
     public Campaign transition(UUID campaignId, CampaignStatus target) {
-        Campaign campaign = getById(campaignId);
+        Campaign campaign = findById(campaignId);
         campaign.transitionTo(target);
         notificationService.notifyCampaignChanged(campaign,
                 "El estado de la campaña cambió a " + target.name() + ".");
         return campaign;
     }
 
-    private Campaign getById(UUID campaignId) {
+    @Override
+    @Transactional(readOnly = true)
+    public Campaign getById(UUID campaignId) {
+        return findById(campaignId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Campaign> getAll() {
+        return campaignRepository.findAllByOrderByStartsAtDesc();
+    }
+
+    private Campaign findById(UUID campaignId) {
         return campaignRepository.findById(campaignId)
                 .orElseThrow(() -> new CampaignNotFoundException(campaignId));
     }

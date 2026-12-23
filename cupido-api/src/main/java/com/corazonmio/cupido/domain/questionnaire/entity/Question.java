@@ -10,6 +10,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import com.corazonmio.cupido.domain.questionnaire.enums.QuestionCategory;
 import com.corazonmio.cupido.domain.questionnaire.enums.QuestionType;
+import com.corazonmio.cupido.domain.questionnaire.dto.request.QuestionOptionRequest;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -72,5 +73,16 @@ public class Question {
 
     public void addOption(String key, String label, int sortOrder) {
         options.add(new QuestionOption(this, key, label, sortOrder));
+    }
+
+    public void replaceContent(String prompt, QuestionType type, QuestionCategory category,
+            List<QuestionOptionRequest> newOptions) {
+        this.prompt = prompt;
+        this.type = type;
+        this.category = category;
+        this.options.clear();
+        for (QuestionOptionRequest option : newOptions) {
+            addOption(option.key().trim().toLowerCase(), option.label().trim(), option.sortOrder());
+        }
     }
 }

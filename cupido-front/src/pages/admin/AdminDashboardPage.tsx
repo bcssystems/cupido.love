@@ -6,21 +6,21 @@ import { LoadingState } from '@/components/feedback/LoadingState'
 import { CampaignStatusBadge } from '@/components/admin/CampaignStatusBadge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
-import { campaignApi } from '@/features/campaigns/campaign.api'
 import type { CampaignResponse } from '@/features/campaigns/campaign.types'
+import { adminApi } from '@/features/admin/admin.api'
 import { ApiError } from '@/lib/errors'
 
 export function AdminDashboardPage() {
-  const [campaign, setCampaign] = useState<CampaignResponse | null>(null)
+  const [campaigns, setCampaigns] = useState<CampaignResponse[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   useEffect(() => {
-    campaignApi
-      .getActive()
-      .then(setCampaign)
+    adminApi
+      .listCampaigns()
+      .then(setCampaigns)
       .catch((requestError) => {
         if (!(requestError instanceof ApiError && requestError.status === 404))
-          setError('No pudimos cargar la campaña activa.')
+          setError('No pudimos cargar las campañas.')
       })
       .finally(() => setLoading(false))
   }, [])
@@ -67,25 +67,27 @@ export function AdminDashboardPage() {
           </Link>
         </Card>
       </div>
-      {campaign ? (
+      {campaigns.length ? (
         <Card className="grid gap-5 p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-sm text-muted">Campaña activa</p>
-              <h2 className="mt-1 font-display text-2xl font-semibold">{campaign.name}</h2>
+              <p className="text-sm text-muted">Campañas registradas</p>
+              <h2 className="mt-1 font-display text-2xl font-semibold">
+                {campaigns.length} campaña{campaigns.length === 1 ? '' : 's'}
+              </h2>
             </div>
-            <CampaignStatusBadge status={campaign.status} />
+            <CampaignStatusBadge status={campaigns[0].status} />
           </div>
           <div className="grid gap-3 text-sm text-muted sm:grid-cols-2">
-            <Info label="Inicio" value={formatDate(campaign.startsAt, campaign.timezone)} />
+            <Info label="Más reciente" value={campaigns[0].name} />
             <Info
               label="Cierre de registro"
-              value={formatDate(campaign.registrationEndsAt, campaign.timezone)}
+              value={formatDate(campaigns[0].startsAt, campaigns[0].timezone)}
             />
           </div>
           <Link
             className="text-sm font-semibold text-rose-dark hover:underline"
-            to={`/admin/campaigns/${campaign.campaignId}`}
+            to="/admin/campaigns"
           >
             Administrar campaña <ChevronRight className="inline" size={16} />
           </Link>

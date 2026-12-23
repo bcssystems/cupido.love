@@ -6,8 +6,8 @@ import { CampaignTransitionDialog } from '@/components/admin/CampaignTransitionD
 import { LoadingState } from '@/components/feedback/LoadingState'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
-import { campaignApi } from '@/features/campaigns/campaign.api'
 import { adminApi } from '@/features/admin/admin.api'
+import type { CampaignQuestionResponse } from '@/features/admin/admin.types'
 import type { CampaignResponse, CampaignStatus } from '@/features/campaigns/campaign.types'
 import { ApiError } from '@/lib/errors'
 
@@ -22,16 +22,18 @@ export function AdminCampaignDetailPage() {
   const { campaignId = '' } = useParams<{ campaignId: string }>()
   const [campaign, setCampaign] = useState<CampaignResponse | null>(null)
   const [loading, setLoading] = useState(true)
+  const [questions, setQuestions] = useState<CampaignQuestionResponse[]>([])
   const [error, setError] = useState('')
   const [transition, setTransition] = useState<CampaignStatus | null>(null)
   const load = useCallback(
     () =>
-      campaignApi
-        .getActive()
+      adminApi
+        .getCampaign(campaignId)
         .then((result) => {
-          if (result.campaignId !== campaignId) throw new Error('not-found')
           setCampaign(result)
+          return adminApi.listCampaignQuestions(campaignId)
         })
+        .then(setQuestions)
         .catch((requestError) =>
           setError(
             requestError instanceof ApiError && requestError.status === 403
@@ -120,10 +122,25 @@ export function AdminCampaignDetailPage() {
         <Link to={`/admin/campaigns/${campaign.campaignId}/questions/new`}>
           <Button variant="secondary">Crear y asignar pregunta</Button>
         </Link>
-        <p className="rounded-2xl bg-lavender p-4 text-sm leading-6 text-muted">
-          El backend todavía no expone un listado administrativo de preguntas asignadas. Podrás ver
-          el resultado al consultar la campaña pública.
-        </p>
+        {questions.length ? (
+          <div className="grid gap-2">
+            {questions.map((question) => (
+              <div className="rounded-2xl bg-cream p-4" key={question.questionId}>
+                <div className="flex flex-wrap justify-between gap-2 text-xs font-semibold text-rose-dark">
+                  <span>
+                    #{question.displayOrder} · {question.code}
+                  </span>
+                  <span>{question.required ? 'Obligatoria' : 'Opcional'}</span>
+                </div>
+                <p className="mt-2 text-sm">{question.prompt}</p>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="rounded-2xl bg-lavender p-4 text-sm leading-6 text-muted">
+            Esta campaña todavía no tiene preguntas asignadas.
+          </p>
+        )}
       </Card>
       <CampaignTransitionDialog
         onClose={() => setTransition(null)}

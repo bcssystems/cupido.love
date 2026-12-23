@@ -17,6 +17,7 @@ public interface CampaignRepository extends JpaRepository<Campaign, UUID> {
     Optional<Campaign> findBySlug(String slug);
     Optional<Campaign> findFirstByStatusOrderByStartsAtDesc(CampaignStatus status);
     boolean existsBySlug(String slug);
+    List<Campaign> findAllByOrderByStartsAtDesc();
 
     List<Campaign> findByStatusAndTwinsReleaseAtLessThanEqual(CampaignStatus status, java.time.Instant now);
 

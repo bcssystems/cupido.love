@@ -16,6 +16,8 @@ import com.corazonmio.cupido.domain.questionnaire.dto.request.AssignQuestionRequ
 import com.corazonmio.cupido.domain.questionnaire.dto.request.CreateQuestionRequest;
 import com.corazonmio.cupido.domain.questionnaire.dto.request.QuestionOptionRequest;
 import com.corazonmio.cupido.domain.questionnaire.dto.response.QuestionResponse;
+import com.corazonmio.cupido.domain.questionnaire.dto.response.CampaignQuestionResponse;
+import com.corazonmio.cupido.domain.questionnaire.dto.request.UpdateQuestionRequest;
 import com.corazonmio.cupido.domain.questionnaire.entity.CampaignQuestion;
 import com.corazonmio.cupido.domain.questionnaire.entity.Question;
 import com.corazonmio.cupido.domain.questionnaire.enums.QuestionType;
@@ -76,6 +78,34 @@ public class QuestionnaireServiceImpl implements QuestionnaireService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<QuestionResponse> getAllActiveQuestions() {
+        return questionRepository.findByActiveTrueOrderByCodeAsc().stream()
+                .map(question -> QuestionResponse.from(question, false)).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<CampaignQuestionResponse> getCampaignQuestions(UUID campaignId) {
+        if (!campaignRepository.existsById(campaignId)) {
+            throw new CampaignNotFoundException(campaignId);
+        }
+        return campaignQuestionRepository.findByCampaign_CampaignIdOrderByDisplayOrderAsc(campaignId).stream()
+                .map(CampaignQuestionResponse::from).toList();
+    }
+
+    @Override
+    @Transactional
+    public QuestionResponse update(UUID questionId, UpdateQuestionRequest request) {
+        validateQuestion(request.type(), request.options());
+        Question question = questionRepository.findByQuestionIdAndActiveTrue(questionId)
+                .orElseThrow(() -> new QuestionNotFoundException(questionId));
+        question.replaceContent(request.prompt().trim(), request.type(), request.category(),
+                request.options() == null ? List.of() : request.options());
+        return QuestionResponse.from(question, false);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<QuestionResponse> getPublicQuestions(String campaignSlug) {
         var campaign = campaignRepository.findBySlug(campaignSlug.trim().toLowerCase(Locale.ROOT))
                 .orElseThrow(() -> new CampaignNotFoundException(campaignSlug));
@@ -89,11 +119,15 @@ public class QuestionnaireServiceImpl implements QuestionnaireService {
     }
 
     private void validateQuestion(CreateQuestionRequest request) {
-        if (!request.code().trim().matches("[a-zA-Z0-9]+(?:_[a-zA-Z0-9]+)*")) {
+        if (request.code() == null || !request.code().trim().matches("[a-zA-Z0-9]+(?:_[a-zA-Z0-9]+)*")) {
             throw new InvalidQuestionException("Question code must contain only letters, numbers and underscores");
         }
-        List<QuestionOptionRequest> options = request.options() == null ? List.of() : request.options();
-        boolean choice = request.type() == QuestionType.SINGLE_CHOICE || request.type() == QuestionType.MULTIPLE_CHOICE;
+        validateQuestion(request.type(), request.options());
+    }
+
+    private void validateQuestion(QuestionType type, List<QuestionOptionRequest> requestOptions) {
+        List<QuestionOptionRequest> options = requestOptions == null ? List.of() : requestOptions;
+        boolean choice = type == QuestionType.SINGLE_CHOICE || type == QuestionType.MULTIPLE_CHOICE;
         if (choice && options.size() < 2) {
             throw new InvalidQuestionException("Choice questions require at least two options");
         }

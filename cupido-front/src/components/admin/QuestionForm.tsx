@@ -4,7 +4,7 @@ import { Card } from '@/components/ui/Card'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { Textarea } from '@/components/ui/Textarea'
-import type { QuestionType } from '@/features/questionnaire/questionnaire.types'
+import type { QuestionResponse, QuestionType } from '@/features/questionnaire/questionnaire.types'
 import type {
   QuestionCategory,
   QuestionPayload,
@@ -26,20 +26,30 @@ const categories: { label: string; value: QuestionCategory }[] = [
   { label: 'Preferencias', value: 'PREFERENCES' },
 ]
 export function QuestionForm({
+  initial,
   loading,
   onSubmit,
 }: {
+  initial?: QuestionResponse
   loading?: boolean
   onSubmit: (payload: QuestionPayload) => Promise<void>
 }) {
-  const [code, setCode] = useState('')
-  const [prompt, setPrompt] = useState('')
-  const [type, setType] = useState<QuestionType>('SINGLE_CHOICE')
-  const [category, setCategory] = useState<QuestionCategory>('BASIC')
-  const [options, setOptions] = useState<QuestionOptionPayload[]>([
-    { key: '', label: '', sortOrder: 1 },
-    { key: '', label: '', sortOrder: 2 },
-  ])
+  const [code, setCode] = useState(initial?.code || '')
+  const [prompt, setPrompt] = useState(initial?.prompt || '')
+  const [type, setType] = useState<QuestionType>(initial?.type || 'SINGLE_CHOICE')
+  const [category, setCategory] = useState<QuestionCategory>(
+    (initial?.category as QuestionCategory) || 'BASIC',
+  )
+  const [options, setOptions] = useState<QuestionOptionPayload[]>(
+    initial?.options.map((option, index) => ({
+      key: option.key,
+      label: option.label,
+      sortOrder: index + 1,
+    })) || [
+      { key: '', label: '', sortOrder: 1 },
+      { key: '', label: '', sortOrder: 2 },
+    ],
+  )
   const [errors, setErrors] = useState<Record<string, string>>({})
   const choice = type === 'SINGLE_CHOICE' || type === 'MULTIPLE_CHOICE'
   function updateOption(index: number, field: 'key' | 'label', value: string) {
@@ -82,8 +92,9 @@ export function QuestionForm({
     <Card className="p-6 sm:p-8">
       <form className="grid gap-5" onSubmit={submit}>
         <Input
+          disabled={Boolean(initial)}
           error={errors.code}
-          hint="Debe ser estable y único."
+          hint={initial ? 'El código no puede modificarse.' : 'Debe ser estable y único.'}
           id="question-code"
           label="Código"
           maxLength={100}
@@ -169,7 +180,7 @@ export function QuestionForm({
           </p>
         )}
         <Button loading={loading} type="submit">
-          Crear pregunta
+          {initial ? 'Guardar cambios' : 'Crear pregunta'}
         </Button>
       </form>
     </Card>

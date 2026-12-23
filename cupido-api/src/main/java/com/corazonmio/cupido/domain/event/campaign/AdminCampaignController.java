@@ -1,8 +1,10 @@
 package com.corazonmio.cupido.domain.event.campaign;
 
 import java.util.UUID;
+import java.util.List;
 
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -26,6 +28,16 @@ public class AdminCampaignController {
     @PostMapping
     public CampaignResponse create(@Valid @RequestBody CreateCampaignRequest request) {
         return CampaignResponse.from(campaignService.create(request.toCommand()));
+    }
+
+    @GetMapping
+    public List<CampaignResponse> list() {
+        return campaignService.getAll().stream().map(CampaignResponse::from).toList();
+    }
+
+    @GetMapping("/{campaignId}")
+    public CampaignResponse get(@PathVariable UUID campaignId) {
+        return CampaignResponse.from(campaignService.getById(campaignId));
     }
 
     @PutMapping("/{campaignId}")

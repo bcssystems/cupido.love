@@ -1,11 +1,13 @@
-import { ClipboardList, LayoutDashboard, PlusCircle, ShieldCheck } from 'lucide-react'
+import { ClipboardList, FolderKanban, LayoutDashboard, PlusCircle, ShieldCheck } from 'lucide-react'
 import type { PropsWithChildren } from 'react'
 import { NavLink } from 'react-router-dom'
 
 const links = [
   { to: '/admin', label: 'Resumen', icon: LayoutDashboard, end: true },
+  { to: '/admin/campaigns', label: 'Campañas', icon: FolderKanban },
+  { to: '/admin/questions', label: 'Preguntas', icon: ClipboardList },
   { to: '/admin/campaigns/new', label: 'Nueva campaña', icon: PlusCircle },
-  { to: '/admin/questions/new', label: 'Nueva pregunta', icon: ClipboardList },
+  { to: '/admin/questions/new', label: 'Nueva pregunta', icon: PlusCircle },
 ]
 
 export function AdminLayout({ children }: PropsWithChildren) {

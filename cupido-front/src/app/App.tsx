@@ -24,6 +24,9 @@ import { AdminDashboardPage } from '@/pages/admin/AdminDashboardPage'
 import { AdminCampaignFormPage } from '@/pages/admin/AdminCampaignFormPage'
 import { AdminCampaignDetailPage } from '@/pages/admin/AdminCampaignDetailPage'
 import { AdminQuestionFormPage } from '@/pages/admin/AdminQuestionFormPage'
+import { AdminCampaignsPage } from '@/pages/admin/AdminCampaignsPage'
+import { AdminQuestionsPage } from '@/pages/admin/AdminQuestionsPage'
+import { AdminQuestionEditPage } from '@/pages/admin/AdminQuestionEditPage'
 
 function NotFoundPage() {
   return (
@@ -143,6 +146,7 @@ export function App() {
           }
         >
           <Route path="/admin" element={<AdminDashboardPage />} />
+          <Route path="/admin/campaigns" element={<AdminCampaignsPage />} />
           <Route path="/admin/campaigns/new" element={<AdminCampaignFormPage />} />
           <Route path="/admin/campaigns/:campaignId" element={<AdminCampaignDetailPage />} />
           <Route path="/admin/campaigns/:campaignId/edit" element={<AdminCampaignFormPage />} />
@@ -151,6 +155,8 @@ export function App() {
             element={<AdminQuestionFormPage />}
           />
           <Route path="/admin/questions/new" element={<AdminQuestionFormPage />} />
+          <Route path="/admin/questions" element={<AdminQuestionsPage />} />
+          <Route path="/admin/questions/:questionId/edit" element={<AdminQuestionEditPage />} />
         </Route>
       </Route>
       <Route element={<PublicLayout />}>

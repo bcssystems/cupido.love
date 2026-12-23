@@ -28,3 +28,13 @@ export interface AssignmentPayload {
   required: boolean
 }
 export type AdminCampaignStatus = CampaignStatus
+export interface CampaignQuestionResponse {
+  questionId: string
+  code: string
+  prompt: string
+  type: QuestionType
+  category: QuestionCategory
+  required: boolean
+  displayOrder: number
+  options: QuestionOptionPayload[]
+}

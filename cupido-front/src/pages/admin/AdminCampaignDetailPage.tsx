@@ -14,7 +14,7 @@ import { ApiError } from '@/lib/errors'
 
 const nextStatuses: Partial<Record<CampaignStatus, CampaignStatus[]>> = {
   DRAFT: ['OPEN'],
-  OPEN: ['CLOSED'],
+  OPEN: ['DRAFT', 'CLOSED'],
   CLOSED: ['MATCHING'],
   MATCHING: ['RELEASED'],
   RELEASED: ['ARCHIVED'],

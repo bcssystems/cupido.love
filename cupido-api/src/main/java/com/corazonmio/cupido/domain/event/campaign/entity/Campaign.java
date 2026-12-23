@@ -87,7 +87,7 @@ public class Campaign {
 
     public void transitionTo(CampaignStatus target) {
         boolean valid = (status == CampaignStatus.DRAFT && target == CampaignStatus.OPEN)
-                || (status == CampaignStatus.OPEN && target == CampaignStatus.CLOSED)
+                || (status == CampaignStatus.OPEN && (target == CampaignStatus.CLOSED || target == CampaignStatus.DRAFT))
                 || (status == CampaignStatus.CLOSED && target == CampaignStatus.MATCHING)
                 || (status == CampaignStatus.MATCHING && target == CampaignStatus.RELEASED)
                 || (status == CampaignStatus.RELEASED && target == CampaignStatus.ARCHIVED);

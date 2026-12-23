@@ -33,7 +33,8 @@ ESTADO DE IMPLEMENTACION
 - Fase 4 - Onboarding y perfil: COMPLETADA.
 - Fase 5 - Campañas y cuestionarios: COMPLETADA.
 - Fase 6 - Invitaciones: COMPLETADA.
-- Siguiente fase: twins e interacciones.
+- Fase 7 - Twins e interacciones: COMPLETADA.
+- Siguiente fase: notificaciones.
 
 Implementado en la Fase 1:
 
@@ -550,6 +551,22 @@ Implementado:
 - Preview público y cuestionario público por token.
 - Manejo de invitaciones expiradas, revocadas o agotadas.
 - El token no se persiste en localStorage ni sessionStorage.
+
+
+Implementado en la Fase 7:
+
+- Lista de twins liberados de la campaña activa.
+- Tarjetas responsive con score y datos públicos autorizados.
+- Instagram condicionado a la respuesta segura del backend.
+- Valoración de 1 a 5 con actualización y feedback.
+- Bloqueo con confirmación y eliminación inmediata de la lista.
+- Reporte con motivo obligatorio de hasta 1000 caracteres.
+- Manejo de reporte duplicado y errores de interacción.
+- Aviso visible de privacidad y consentimiento.
+- Sin email, edad exacta, orientación ni respuestas de cuestionario.
+- npm run lint, npm run format:check y npm run build verificados.
+
+Estado: COMPLETADA.
 
 
 13. FASE 7 - TWINS

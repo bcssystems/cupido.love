@@ -16,6 +16,8 @@ import { InvitationPage } from '@/pages/invitations/InvitationPage'
 import { InvitationsPage } from '@/pages/invitations/InvitationsPage'
 import { TwinsPage } from '@/pages/twins/TwinsPage'
 import { NotificationsPage } from '@/pages/notifications/NotificationsPage'
+import { PartnerPairsPage } from '@/pages/partnerPairs/PartnerPairsPage'
+import { PartnerPairDetailPage } from '@/pages/partnerPairs/PartnerPairDetailPage'
 
 function NotFoundPage() {
   return (
@@ -111,7 +113,15 @@ export function App() {
           path="/app/partner-pairs"
           element={
             <AuthenticatedLayout>
-              <div>Parejas próximamente</div>
+              <PartnerPairsPage />
+            </AuthenticatedLayout>
+          }
+        />
+        <Route
+          path="/app/partner-pairs/:pairId"
+          element={
+            <AuthenticatedLayout>
+              <PartnerPairDetailPage />
             </AuthenticatedLayout>
           }
         />

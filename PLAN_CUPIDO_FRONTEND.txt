@@ -31,7 +31,8 @@ ESTADO DE IMPLEMENTACION
 - Fase 2 - Sistema visual y layouts responsive: COMPLETADA.
 - Fase 3 - Autenticación: BASE IMPLEMENTADA.
 - Fase 4 - Onboarding y perfil: COMPLETADA.
-- Siguiente fase: campañas y cuestionarios.
+- Fase 5 - Campañas y cuestionarios: COMPLETADA.
+- Siguiente fase: invitaciones avanzadas y twins.
 
 Implementado en la Fase 1:
 
@@ -89,6 +90,22 @@ Implementado en la Fase 4:
 - Redirección de perfil incompleto hacia /app/onboarding.
 - Edición de perfil en /app/profile.
 - Estados de carga, errores recuperables y Toast de guardado exitoso.
+- npm run lint, npm run format:check y npm run build verificados.
+
+Implementado en la Fase 5:
+
+- Tipos y API para campañas, preguntas e invitaciones.
+- Carga de campaña activa y estado de disponibilidad.
+- Cuestionario dinámico basado en las preguntas del backend.
+- Renderizado de SINGLE_CHOICE, MULTIPLE_CHOICE, SCALE, SHORT_TEXT y PLACE.
+- Validación frontend de respuestas requeridas y tipos de valor.
+- Progreso de cuestionario y navegación pregunta por pregunta.
+- Envío autenticado a /users/me/campaigns/{campaignId}/responses.
+- Flujo público de invitaciones en /invite/:token.
+- Envío de respuestas de invitación a /invitations/{token}/responses.
+- Pantalla de confirmación y bloqueo de doble envío.
+- Sin persistencia local de respuestas sensibles.
+- Manejo de campaña no disponible, errores de red y respuestas inválidas.
 - npm run lint, npm run format:check y npm run build verificados.
 
 

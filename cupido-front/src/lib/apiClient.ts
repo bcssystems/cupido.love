@@ -18,6 +18,7 @@ async function rawRequest<T>(path: string, options: RequestOptions = {}) {
   const headers = new Headers(options.headers)
   if (options.body !== undefined) headers.set('Content-Type', 'application/json')
   if (method !== 'GET') {
+    await fetch(`${API_BASE_URL}/auth/csrf`, { credentials: 'include' })
     const csrfToken = getCsrfToken()
     if (csrfToken) headers.set('X-XSRF-TOKEN', csrfToken)
   }

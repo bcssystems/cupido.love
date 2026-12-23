@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.web.csrf.CsrfToken;
 
 import com.corazonmio.cupido.domain.identityaccess.auth.dto.request.RegisterRequest;
 import com.corazonmio.cupido.domain.identityaccess.auth.record.AuthResult;
@@ -58,6 +59,11 @@ public class AuthController {
             cookieService.clearSignupCookie(response);
             return Map.of("ready", false);
         }
+    }
+
+    @GetMapping("/csrf")
+    public CsrfToken csrf(CsrfToken token) {
+        return token;
     }
 
     @PostMapping("/refresh")

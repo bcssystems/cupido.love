@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
+import { useRef } from 'react'
 import {
   Check,
   Copy,
@@ -237,10 +238,19 @@ function InvitationCard({
   const storedUrl =
     invitation.invitationUrl || readInvitationShares()[invitation.invitationId] || ''
   const [sharing, setSharing] = useState(false)
-  async function showLink() {
+  const menuRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    function closeOnOutside(event: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) setMenuOpen(false)
+    }
+    document.addEventListener('mousedown', closeOnOutside)
+    return () => document.removeEventListener('mousedown', closeOnOutside)
+  }, [])
+  async function showLink(regenerate = false) {
     setSharing(true)
     try {
-      const result = storedUrl ? null : await invitationApi.share(invitation.invitationId)
+      const result =
+        !regenerate && storedUrl ? null : await invitationApi.share(invitation.invitationId)
       const url = storedUrl || result?.invitationUrl || ''
       if (url) onShowLink(url, invitation.invitationId)
       setMenuOpen(false)
@@ -279,7 +289,7 @@ function InvitationCard({
           {formatDate(invitation.expiresAt)}
         </p>
       </div>
-      <div className="relative">
+      <div className="relative" ref={menuRef}>
         <Button
           aria-label="Acciones de la invitación"
           onClick={() => setMenuOpen((open) => !open)}
@@ -308,6 +318,16 @@ function InvitationCard({
                 type="button"
               >
                 <Eye size={16} /> Generar enlace para compartir
+              </button>
+            )}
+            {!invitation.revoked && storedUrl && (
+              <button
+                className="flex min-h-10 items-center gap-2 rounded-xl px-3 text-left text-sm font-medium text-ink hover:bg-blush"
+                disabled={sharing}
+                onClick={() => void showLink(true)}
+                type="button"
+              >
+                <Link2 size={16} /> Generar nuevo enlace
               </button>
             )}
             {!invitation.revoked && (

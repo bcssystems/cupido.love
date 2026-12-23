@@ -15,13 +15,15 @@ import type { InvitationResponse } from '@/features/invitations/invitation.types
 import { ApiError } from '@/lib/errors'
 import cupidoIcon from '@/assets/images/iconocupido.png'
 
+const LAST_INVITATION_SHARE_KEY = 'cupido:last-invitation-share'
+
 export function InvitationsPage() {
   const [campaign, setCampaign] = useState<CampaignResponse | null>(null)
   const [invitations, setInvitations] = useState<InvitationResponse[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [showCreate, setShowCreate] = useState(false)
-  const [newUrl, setNewUrl] = useState('')
+  const [newUrl, setNewUrl] = useState(() => localStorage.getItem(LAST_INVITATION_SHARE_KEY) || '')
   useEffect(() => {
     Promise.all([campaignApi.getActive().catch(() => null), invitationApi.list()])
       .then(([activeCampaign, currentInvitations]) => {
@@ -74,6 +76,9 @@ export function InvitationsPage() {
           onCreated={(invitation) => {
             setInvitations((current) => [invitation, ...current])
             setNewUrl(invitation.invitationUrl || '')
+            if (invitation.invitationUrl) {
+              localStorage.setItem(LAST_INVITATION_SHARE_KEY, invitation.invitationUrl)
+            }
             setShowCreate(false)
           }}
         />
@@ -254,9 +259,17 @@ function NewInvitationCard({ url }: { url: string }) {
     context.fillStyle = '#754f6a'
     context.fillText('Ayúdame a descubrir conexiones', canvas.width / 2, 1040)
     context.fillText('con intención y cariño.', canvas.width / 2, 1095)
-    context.font = '600 42px Arial'
+    context.font = '700 48px Arial'
     context.fillStyle = '#be3f68'
-    context.fillText('Enlace en mi perfil ↓', canvas.width / 2, 1190)
+    context.fillStyle = '#ffffff'
+    context.beginPath()
+    context.roundRect(190, 1130, 700, 125, 28)
+    context.fill()
+    context.strokeStyle = '#be3f68'
+    context.lineWidth = 6
+    context.stroke()
+    context.fillStyle = '#be3f68'
+    context.fillText('ENLACE AQUÍ', canvas.width / 2, 1210)
     const image = new Image()
     image.onload = () => {
       context.drawImage(image, 390, 360, 300, 300)
@@ -324,7 +337,7 @@ function NewInvitationCard({ url }: { url: string }) {
         </Button>
       </div>
       <p className="text-xs text-muted">
-        Por seguridad, este enlace solo se muestra aquí después de crear la invitación.
+        Puedes volver a copiar el enlace o compartir la imagen cuando quieras.
       </p>
     </Card>
   )

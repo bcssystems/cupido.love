@@ -1,6 +1,17 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Check, Copy, Download, Link2, Plus, RotateCcw, Share2, Trash2 } from 'lucide-react'
+import {
+  Check,
+  Copy,
+  Download,
+  Eye,
+  Link2,
+  MoreVertical,
+  Plus,
+  RotateCcw,
+  Share2,
+  Trash2,
+} from 'lucide-react'
 import { Alert } from '@/components/feedback/Alert'
 import { EmptyState } from '@/components/feedback/EmptyState'
 import { LoadingState } from '@/components/feedback/LoadingState'
@@ -215,6 +226,7 @@ function InvitationCard({
 }) {
   const { showToast } = useToast()
   const [loading, setLoading] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
   const storedUrl =
     invitation.invitationUrl || readInvitationShares()[invitation.invitationId] || ''
   async function revoke() {
@@ -231,7 +243,7 @@ function InvitationCard({
     }
   }
   return (
-    <Card className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+    <Card className="relative flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-semibold text-ink">Campaña: {invitation.campaignSlug}</span>
@@ -246,17 +258,43 @@ function InvitationCard({
           {formatDate(invitation.expiresAt)}
         </p>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        {storedUrl && (
-          <Button onClick={() => onShowLink(storedUrl)} variant="secondary">
-            <Link2 size={16} /> Ver enlace
-          </Button>
-        )}
-        {!invitation.revoked && (
-          <Button loading={loading} onClick={() => void revoke()} variant="ghost">
-            <Trash2 size={16} />
-            Revocar
-          </Button>
+      <div className="relative">
+        <Button
+          aria-label="Acciones de la invitación"
+          onClick={() => setMenuOpen((open) => !open)}
+          size="sm"
+          variant="ghost"
+        >
+          <MoreVertical size={19} />
+        </Button>
+        {menuOpen && (
+          <div className="absolute right-0 top-12 z-10 grid min-w-52 gap-1 rounded-2xl border border-ink/10 bg-white p-2 shadow-soft">
+            {storedUrl && (
+              <button
+                className="flex min-h-10 items-center gap-2 rounded-xl px-3 text-left text-sm font-medium text-ink hover:bg-blush"
+                onClick={() => {
+                  onShowLink(storedUrl)
+                  setMenuOpen(false)
+                }}
+                type="button"
+              >
+                <Eye size={16} /> Volver a ver enlace
+              </button>
+            )}
+            {!invitation.revoked && (
+              <button
+                className="flex min-h-10 items-center gap-2 rounded-xl px-3 text-left text-sm font-medium text-error hover:bg-blush"
+                disabled={loading}
+                onClick={() => {
+                  setMenuOpen(false)
+                  void revoke()
+                }}
+                type="button"
+              >
+                <Trash2 size={16} /> Revocar invitación
+              </button>
+            )}
+          </div>
         )}
       </div>
     </Card>

@@ -126,6 +126,12 @@ function CreateInvitationForm({
   async function submit(event: FormEvent) {
     event.preventDefault()
     setError('')
+    if (maxExpiry.getTime() <= Date.now()) {
+      setError(
+        'La temporada ya cerró sus registros. Actualiza la fecha de cierre de la campaña antes de crear invitaciones.',
+      )
+      return
+    }
     setLoading(true)
     try {
       const result = await invitationApi.create({
@@ -154,13 +160,6 @@ function CreateInvitationForm({
         </Alert>
       )}
       <form className="grid gap-4 sm:grid-cols-2" onSubmit={submit}>
-        <div className="rounded-2xl bg-sage/50 p-4 text-sm leading-6 text-ink">
-          <p className="font-semibold">Duración de la invitación</p>
-          <p className="mt-1 text-muted">
-            El enlace permanecerá activo durante toda la temporada, hasta el cierre de registros de
-            la campaña.
-          </p>
-        </div>
         <Input
           id="maxResponses"
           label="Máximo de respuestas"

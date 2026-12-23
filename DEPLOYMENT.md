@@ -25,8 +25,8 @@ El servicio corre como usuario de sistema `cupido`, no como root.
 ```bash
 sudo useradd --system --home /var/www/cupido --shell /usr/sbin/nologin cupido || true
 sudo mkdir -p /var/www/cupido /etc/cupido
+sudo git clone https://github.com/bcssystems/cupido.love.git /var/www/cupido
 sudo chown -R cupido:cupido /var/www/cupido
-git clone https://github.com/bcssystems/cupido.love.git /var/www/cupido
 sudo cp ops/systemd/cupido-api.service /etc/systemd/system/
 sudo cp ops/nginx/cupido.love.conf /etc/nginx/sites-available/cupido.love
 sudo ln -s /etc/nginx/sites-available/cupido.love /etc/nginx/sites-enabled/cupido.love

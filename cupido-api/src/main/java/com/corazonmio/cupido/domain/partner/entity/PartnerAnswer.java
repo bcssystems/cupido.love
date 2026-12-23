@@ -3,6 +3,9 @@ package com.corazonmio.cupido.domain.partner.entity;
 import java.time.Instant;
 import java.util.UUID;
 
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
 import com.corazonmio.cupido.domain.identityaccess.user.entity.User;
 import com.corazonmio.cupido.domain.questionnaire.entity.Question;
 
@@ -49,6 +52,7 @@ public class PartnerAnswer {
     private Question question;
 
     @Column(name = "answer_value", nullable = false, columnDefinition = "jsonb")
+    @JdbcTypeCode(SqlTypes.JSON)
     private String answerValue;
 
     @Column(name = "created_at", nullable = false, updatable = false)

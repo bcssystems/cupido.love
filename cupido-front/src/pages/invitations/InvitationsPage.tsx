@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useRef } from 'react'
 import {
@@ -207,17 +208,61 @@ function InvitationCard({
   const { showToast } = useToast()
   const [loading, setLoading] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
-  const [menuPosition, setMenuPosition] = useState({ top: 0, right: 16 })
+  const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0 })
   const storedUrl = invitation.invitationUrl || ''
   const [sharing, setSharing] = useState(false)
+  const triggerRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
+
+  function positionMenu() {
+    const trigger = triggerRef.current
+    const menu = menuRef.current
+    if (!trigger) return
+    const triggerRect = trigger.getBoundingClientRect()
+    const menuWidth = menu?.offsetWidth || 208
+    const menuHeight = menu?.offsetHeight || 220
+    const gap = 8
+    const margin = 12
+    const top =
+      triggerRect.bottom + gap + menuHeight <= window.innerHeight - margin
+        ? triggerRect.bottom + gap
+        : triggerRect.top - gap - menuHeight
+    const left = Math.min(
+      Math.max(margin, triggerRect.right - menuWidth),
+      window.innerWidth - menuWidth - margin,
+    )
+    setMenuPosition({
+      top: Math.min(Math.max(margin, top), window.innerHeight - menuHeight - margin),
+      left,
+    })
+  }
+
   useEffect(() => {
     function closeOnOutside(event: MouseEvent) {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) setMenuOpen(false)
+      const target = event.target as Node
+      if (
+        menuRef.current &&
+        !menuRef.current.contains(target) &&
+        !triggerRef.current?.contains(target)
+      ) {
+        setMenuOpen(false)
+      }
     }
     document.addEventListener('mousedown', closeOnOutside)
     return () => document.removeEventListener('mousedown', closeOnOutside)
   }, [])
+
+  useLayoutEffect(() => {
+    if (!menuOpen) return
+    positionMenu()
+    const reposition = () => positionMenu()
+    window.addEventListener('resize', reposition)
+    window.addEventListener('scroll', reposition, true)
+    return () => {
+      window.removeEventListener('resize', reposition)
+      window.removeEventListener('scroll', reposition, true)
+    }
+  }, [menuOpen])
   async function showLink(regenerate = false) {
     setSharing(true)
     try {
@@ -259,76 +304,80 @@ function InvitationCard({
           {formatDate(invitation.expiresAt)}
         </p>
       </div>
-      <div className="relative" ref={menuRef}>
+      <div>
         <Button
           aria-label="Acciones de la invitación"
+          ref={triggerRef}
           onClick={(event) => {
+            if (menuOpen) {
+              setMenuOpen(false)
+              return
+            }
             const rect = event.currentTarget.getBoundingClientRect()
-            const menuHeight = 180
             setMenuPosition({
-              top:
-                rect.bottom + menuHeight > window.innerHeight
-                  ? rect.top - menuHeight
-                  : rect.bottom + 8,
-              right: Math.max(12, window.innerWidth - rect.right),
+              top: rect.bottom + 8,
+              left: Math.max(12, rect.right - 208),
             })
-            setMenuOpen((open) => !open)
+            setMenuOpen(true)
           }}
           size="sm"
           variant="ghost"
         >
           <MoreVertical size={19} />
         </Button>
-        {menuOpen && (
-          <div
-            className="fixed z-[100] grid min-w-52 gap-1 rounded-2xl border border-ink/10 bg-white p-2 shadow-soft"
-            style={{ right: menuPosition.right, top: menuPosition.top }}
-          >
-            {storedUrl && (
-              <button
-                className="flex min-h-10 items-center gap-2 rounded-xl px-3 text-left text-sm font-medium text-ink hover:bg-blush"
-                disabled={sharing}
-                onClick={() => void showLink()}
-                type="button"
-              >
-                <Eye size={16} /> Volver a ver enlace
-              </button>
-            )}
-            {!invitation.revoked && !storedUrl && (
-              <button
-                className="flex min-h-10 items-center gap-2 rounded-xl px-3 text-left text-sm font-medium text-ink hover:bg-blush"
-                disabled={sharing}
-                onClick={() => void showLink()}
-                type="button"
-              >
-                <Eye size={16} /> Generar enlace para compartir
-              </button>
-            )}
-            {!invitation.revoked && storedUrl && (
-              <button
-                className="flex min-h-10 items-center gap-2 rounded-xl px-3 text-left text-sm font-medium text-ink hover:bg-blush"
-                disabled={sharing}
-                onClick={() => void showLink(true)}
-                type="button"
-              >
-                <Link2 size={16} /> Generar nuevo enlace
-              </button>
-            )}
-            {!invitation.revoked && (
-              <button
-                className="flex min-h-10 items-center gap-2 rounded-xl px-3 text-left text-sm font-medium text-error hover:bg-blush"
-                disabled={loading || sharing}
-                onClick={() => {
-                  setMenuOpen(false)
-                  void revoke()
-                }}
-                type="button"
-              >
-                <Trash2 size={16} /> Revocar invitación
-              </button>
-            )}
-          </div>
-        )}
+        {menuOpen &&
+          createPortal(
+            <div
+              className="fixed z-[100] grid min-w-52 gap-1 rounded-2xl border border-ink/10 bg-white p-2 shadow-soft"
+              ref={menuRef}
+              style={{ left: menuPosition.left, top: menuPosition.top }}
+            >
+              {storedUrl && (
+                <button
+                  className="flex min-h-10 items-center gap-2 rounded-xl px-3 text-left text-sm font-medium text-ink hover:bg-blush"
+                  disabled={sharing}
+                  onClick={() => void showLink()}
+                  type="button"
+                >
+                  <Eye size={16} /> Volver a ver enlace
+                </button>
+              )}
+              {!invitation.revoked && !storedUrl && (
+                <button
+                  className="flex min-h-10 items-center gap-2 rounded-xl px-3 text-left text-sm font-medium text-ink hover:bg-blush"
+                  disabled={sharing}
+                  onClick={() => void showLink()}
+                  type="button"
+                >
+                  <Eye size={16} /> Generar enlace para compartir
+                </button>
+              )}
+              {!invitation.revoked && storedUrl && (
+                <button
+                  className="flex min-h-10 items-center gap-2 rounded-xl px-3 text-left text-sm font-medium text-ink hover:bg-blush"
+                  disabled={sharing}
+                  onClick={() => void showLink(true)}
+                  type="button"
+                >
+                  <Link2 size={16} /> Generar nuevo enlace
+                </button>
+              )}
+              {!invitation.revoked && (
+                <button
+                  className="flex min-h-10 items-center gap-2 rounded-xl px-3 text-left text-sm font-medium text-error hover:bg-blush"
+                  disabled={loading || sharing}
+                  onClick={() => {
+                    setMenuOpen(false)
+                    void revoke()
+                  }}
+                  type="button"
+                >
+                  <Trash2 size={16} /> Revocar invitación
+                </button>
+              )}
+            </div>,
+            document.body,
+          )}
       </div>
     </Card>
   )

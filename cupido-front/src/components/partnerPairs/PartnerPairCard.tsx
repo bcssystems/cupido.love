@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'
 import type { PartnerPairResponse } from '@/features/partnerPairs/partnerPair.types'
 import { Button } from '@/components/ui/Button'
+import { Modal } from '@/components/ui/Modal'
 import { partnerPairApi } from '@/features/partnerPairs/partnerPair.api'
 
 export function PartnerPairCard({
@@ -16,12 +17,13 @@ export function PartnerPairCard({
 }) {
   const active = pair.status === 'ACTIVE'
   const [loading, setLoading] = useState(false)
+  const [confirmOpen, setConfirmOpen] = useState(false)
   async function close() {
-    if (!window.confirm('¿Quieres revocar este enlace de pareja?')) return
     setLoading(true)
     try {
       await partnerPairApi.close(pair.pairId)
       onClosed(pair.pairId)
+      setConfirmOpen(false)
     } finally {
       setLoading(false)
     }
@@ -55,11 +57,26 @@ export function PartnerPairCard({
           </span>
         )}
         {pair.status !== 'CLOSED' && (
-          <Button loading={loading} onClick={() => void close()} size="sm" variant="ghost">
+          <Button onClick={() => setConfirmOpen(true)} size="sm" variant="ghost">
             <Trash2 size={15} /> Revocar
           </Button>
         )}
       </div>
+      <Modal
+        description="Esta acción cerrará el enlace y ya no podrá utilizarse para continuar con esta dinámica."
+        onClose={() => setConfirmOpen(false)}
+        open={confirmOpen}
+        title="Revocar enlace de pareja"
+      >
+        <div className="flex flex-wrap justify-end gap-3">
+          <Button onClick={() => setConfirmOpen(false)} variant="ghost">
+            Cancelar
+          </Button>
+          <Button loading={loading} onClick={() => void close()}>
+            Sí, revocar enlace
+          </Button>
+        </div>
+      </Modal>
     </Card>
   )
 }

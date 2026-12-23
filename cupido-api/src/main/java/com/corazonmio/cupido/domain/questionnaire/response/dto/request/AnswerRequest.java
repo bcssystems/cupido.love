@@ -2,7 +2,7 @@ package com.corazonmio.cupido.domain.questionnaire.response.dto.request;
 
 import java.util.UUID;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 import jakarta.validation.constraints.NotNull;
 

@@ -32,10 +32,9 @@ import com.corazonmio.cupido.domain.questionnaire.response.entity.QuestionnaireS
 import com.corazonmio.cupido.domain.questionnaire.response.enums.ResponseSource;
 import com.corazonmio.cupido.domain.questionnaire.response.exception.InvalidAnswerException;
 import com.corazonmio.cupido.domain.questionnaire.response.exception.ResponseAlreadySubmittedException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 import lombok.RequiredArgsConstructor;
 

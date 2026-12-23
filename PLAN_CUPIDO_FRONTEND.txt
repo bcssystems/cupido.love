@@ -36,7 +36,40 @@ ESTADO DE IMPLEMENTACION
 - Fase 7 - Twins e interacciones: COMPLETADA.
 - Fase 8 - Notificaciones: COMPLETADA.
 - Fase 9 - Dinámica para parejas: COMPLETADA.
-- Siguiente fase: panel administrativo.
+- Fase 10 - Panel administrativo: COMPLETADA CON CONTRATOS DISPONIBLES.
+- Siguiente fase: revisión final de pruebas, accesibilidad, deployment y seguridad.
+
+FASE 10 - PANEL ADMINISTRATIVO
+=============================
+
+Estado: COMPLETADA CON CONTRATOS DISPONIBLES.
+
+Implementado:
+
+- Exposición del rol de usuario en UserResponse para proteger visualmente el panel.
+- AdminRoute para usuarios autenticados con rol ADMIN.
+- Layout administrativo responsive y navegación separada.
+- Dashboard con campaña activa y acciones rápidas.
+- Creación y edición de campañas con validación de slug y orden de fechas.
+- Transiciones de campañas con confirmación accesible y mensajes específicos.
+- Creación de preguntas para los cinco tipos soportados.
+- Editor de opciones con keys únicas y orden estable.
+- Asignación inmediata de preguntas a campañas con orden y obligatoriedad.
+- Manejo de errores de autorización, conflicto, validación y red mediante el cliente API.
+
+Limitaciones conocidas del contrato backend:
+
+- No existen listados administrativos de campañas o preguntas.
+- No existe edición de preguntas ni listado de preguntas asignadas.
+- El dashboard utiliza la campaña activa pública como referencia hasta que exista
+  GET /admin/campaigns.
+
+Validaciones ejecutadas:
+
+- npm run lint.
+- npm run format:check.
+- npm run build.
+- mvnw.cmd -q -DskipTests package.
 
 Implementado en la Fase 1:
 

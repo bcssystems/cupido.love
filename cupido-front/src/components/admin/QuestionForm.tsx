@@ -19,11 +19,12 @@ const types: { label: string; value: QuestionType }[] = [
   { label: 'Lugar', value: 'PLACE' },
 ]
 const categories: { label: string; value: QuestionCategory }[] = [
-  { label: 'Básica', value: 'BASIC' },
   { label: 'Valores', value: 'VALUES' },
+  { label: 'Preferencias de pareja', value: 'DATING_PREFERENCES' },
+  { label: 'Expectativas románticas', value: 'ROMANTIC_EXPECTATIONS' },
+  { label: 'Intereses', value: 'INTERESTS' },
   { label: 'Estilo de vida', value: 'LIFESTYLE' },
   { label: 'Personalidad', value: 'PERSONALITY' },
-  { label: 'Preferencias', value: 'PREFERENCES' },
 ]
 export function QuestionForm({
   initial,
@@ -38,7 +39,7 @@ export function QuestionForm({
   const [prompt, setPrompt] = useState(initial?.prompt || '')
   const [type, setType] = useState<QuestionType>(initial?.type || 'SINGLE_CHOICE')
   const [category, setCategory] = useState<QuestionCategory>(
-    (initial?.category as QuestionCategory) || 'BASIC',
+    (initial?.category as QuestionCategory) || 'PERSONALITY',
   )
   const [options, setOptions] = useState<QuestionOptionPayload[]>(
     initial?.options.map((option, index) => ({

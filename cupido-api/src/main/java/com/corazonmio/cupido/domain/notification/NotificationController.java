@@ -19,7 +19,7 @@ import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/users/me/notifications")
+@RequestMapping("/users/me/notifications")
 public class NotificationController {
     private final NotificationService notificationService;
 

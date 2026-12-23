@@ -1,7 +1,13 @@
 import type { CampaignStatus } from '@/features/campaigns/campaign.types'
 import type { QuestionType } from '@/features/questionnaire/questionnaire.types'
 
-export type QuestionCategory = 'BASIC' | 'VALUES' | 'LIFESTYLE' | 'PERSONALITY' | 'PREFERENCES'
+export type QuestionCategory =
+  | 'VALUES'
+  | 'DATING_PREFERENCES'
+  | 'ROMANTIC_EXPECTATIONS'
+  | 'INTERESTS'
+  | 'PERSONALITY'
+  | 'LIFESTYLE'
 export interface CampaignPayload {
   name: string
   slug: string

@@ -25,7 +25,7 @@ import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/users/me")
+@RequestMapping("/users/me")
 public class TwinInteractionController {
     private final TwinInteractionService interactionService;
 

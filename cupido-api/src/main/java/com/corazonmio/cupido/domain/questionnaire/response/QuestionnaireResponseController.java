@@ -23,14 +23,14 @@ import lombok.RequiredArgsConstructor;
 public class QuestionnaireResponseController {
     private final QuestionnaireResponseService responseService;
 
-    @PostMapping("/api/v1/invitations/{token}/responses")
+    @PostMapping("/invitations/{token}/responses")
     @ResponseStatus(HttpStatus.CREATED)
     public SubmissionResponse submitFromInvitation(@PathVariable String token,
             @Valid @RequestBody SubmitQuestionnaireRequest request) {
         return SubmissionResponse.from(responseService.submitFromInvitation(token, request));
     }
 
-    @PostMapping("/api/v1/users/me/campaigns/{campaignId}/responses")
+    @PostMapping("/users/me/campaigns/{campaignId}/responses")
     @ResponseStatus(HttpStatus.CREATED)
     public SubmissionResponse submitSelf(@AuthenticationPrincipal AuthContext auth,
             @PathVariable UUID campaignId,

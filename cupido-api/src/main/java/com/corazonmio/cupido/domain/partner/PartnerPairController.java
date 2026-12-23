@@ -24,7 +24,7 @@ import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/users/me/partner-pairs")
+@RequestMapping("/users/me/partner-pairs")
 public class PartnerPairController {
     private final PartnerPairService pairService;
 

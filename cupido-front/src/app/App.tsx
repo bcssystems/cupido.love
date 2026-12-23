@@ -9,6 +9,7 @@ import { RegisterPage } from '@/pages/auth/RegisterPage'
 import { SessionExpiredPage } from '@/pages/auth/SessionExpiredPage'
 import { DashboardPage } from '@/pages/app/DashboardPage'
 import { HealthPage } from '@/pages/HealthPage'
+import { LandingPage } from '@/pages/LandingPage'
 import { ProfilePage } from '@/pages/profile/ProfilePage'
 import { CampaignPage } from '@/pages/campaigns/CampaignPage'
 import { QuestionnairePage } from '@/pages/campaigns/QuestionnairePage'
@@ -44,7 +45,7 @@ export function App() {
   return (
     <Routes>
       <Route element={<PublicLayout />}>
-        <Route path="/" element={<HealthPage />} />
+        <Route path="/" element={<LandingPage />} />
         <Route path="/health" element={<HealthPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<RegisterPage />} />

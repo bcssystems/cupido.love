@@ -43,7 +43,7 @@ usar el origen HTTPS exacto, sin una barra final.
 ```bash
 sudo nginx -t
 sudo systemctl reload nginx
-sudo certbot --nginx -d cupido.love -d www.cupido.love
+sudo certbot --nginx -d cupido.corazonmio.love
 ```
 
 Certbot agregará la redirección HTTPS. Verifica que `X-Forwarded-Proto` se
@@ -61,7 +61,7 @@ npm run build
 sudo systemctl daemon-reload
 sudo systemctl enable --now cupido-api
 sudo nginx -t && sudo systemctl reload nginx
-curl https://cupido.love/api/v1/health
+curl https://cupido.corazonmio.love/api/v1/health
 ```
 
 La respuesta esperada contiene `"status":"UP"`.

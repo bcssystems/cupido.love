@@ -108,12 +108,12 @@ Estado: IMPLEMENTADA.
 
 - CORS, cookies Secure/HttpOnly/SameSite y CSRF configurados para el perfil prod.
 - Headers de seguridad y health check backend añadidos.
-- Dockerfiles reproducibles para frontend y backend.
-- Docker Compose de producción con PostgreSQL y healthcheck.
+- Servicio systemd reproducible para el backend.
+- Script de despliegue bare-metal con healthcheck y rollback operativo.
 - Nginx para SPA, API y OAuth bajo el mismo dominio.
 - CI de GitHub Actions con PostgreSQL de servicio.
 - `.env.production.example`, `.gitignore` y DEPLOYMENT.md añadidos.
-- Pendiente operativo: ejecutar Docker en el servidor real con secretos reales,
+- Pendiente operativo: ejecutar el script en el servidor real con secretos reales,
   DNS, TLS, backup y prueba de rollback.
 
 FASE 12 - PRUEBAS FINALES Y ACCESIBILIDAD

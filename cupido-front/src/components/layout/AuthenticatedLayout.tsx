@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/Button'
 import { useAuth } from '@/features/auth/useAuth'
 import logo from '@/assets/images/logocupido.png'
 import { LogOut } from 'lucide-react'
+import { MadeWithFooter } from './MadeWithFooter'
 
 export function AuthenticatedLayout({ children }: PropsWithChildren) {
   const { logout } = useAuth()
@@ -36,6 +37,7 @@ export function AuthenticatedLayout({ children }: PropsWithChildren) {
         <DesktopSidebar />
         <main className="min-w-0 flex-1">{children}</main>
       </div>
+      <MadeWithFooter />
       <MobileBottomNav />
     </div>
   )

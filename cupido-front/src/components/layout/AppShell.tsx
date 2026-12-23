@@ -1,5 +1,6 @@
 import { Heart } from 'lucide-react'
 import type { PropsWithChildren } from 'react'
+import { MadeWithFooter } from './MadeWithFooter'
 
 export function AppShell({ children }: PropsWithChildren) {
   return (
@@ -18,9 +19,7 @@ export function AppShell({ children }: PropsWithChildren) {
         </div>
       </header>
       <main className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-12">{children}</main>
-      <footer className="mx-auto w-full max-w-6xl px-5 pb-8 text-center text-sm text-muted sm:px-8">
-        Hecho con calma, privacidad y un poquito de magia.
-      </footer>
+      <MadeWithFooter />
     </div>
   )
 }

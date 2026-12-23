@@ -2,6 +2,7 @@ import { Outlet } from 'react-router-dom'
 import { Link } from 'react-router-dom'
 import type { PropsWithChildren } from 'react'
 import logo from '@/assets/images/logocupido.png'
+import { MadeWithFooter } from './MadeWithFooter'
 
 export function PublicLayout({ children }: PropsWithChildren) {
   return (
@@ -30,9 +31,7 @@ export function PublicLayout({ children }: PropsWithChildren) {
       <main className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-12">
         {children ?? <Outlet />}
       </main>
-      <footer className="mx-auto w-full max-w-6xl px-5 pb-8 text-center text-sm text-muted sm:px-8">
-        Hecho con calma, privacidad y un poquito de magia.
-      </footer>
+      <MadeWithFooter />
     </div>
   )
 }

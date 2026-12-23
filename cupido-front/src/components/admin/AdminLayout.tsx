@@ -2,6 +2,7 @@ import { ClipboardList, FolderKanban, LayoutDashboard, PlusCircle } from 'lucide
 import type { PropsWithChildren } from 'react'
 import { NavLink } from 'react-router-dom'
 import logo from '@/assets/images/logocupido.png'
+import { MadeWithFooter } from '@/components/layout/MadeWithFooter'
 
 const links = [
   { to: '/admin', label: 'Resumen', icon: LayoutDashboard, end: true },
@@ -48,6 +49,7 @@ export function AdminLayout({ children }: PropsWithChildren) {
         </aside>
         <main className="min-w-0 flex-1">{children}</main>
       </div>
+      <MadeWithFooter />
     </div>
   )
 }

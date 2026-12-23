@@ -35,7 +35,8 @@ ESTADO DE IMPLEMENTACION
 - Fase 6 - Invitaciones: COMPLETADA.
 - Fase 7 - Twins e interacciones: COMPLETADA.
 - Fase 8 - Notificaciones: COMPLETADA.
-- Siguiente fase: dinámica para parejas.
+- Fase 9 - Dinámica para parejas: COMPLETADA.
+- Siguiente fase: panel administrativo.
 
 Implementado en la Fase 1:
 
@@ -635,6 +636,20 @@ Pantallas:
 
 No mostrar respuestas privadas completas de la otra persona. Solo mostrar el
 resultado comparativo permitido.
+
+Estado: COMPLETADA.
+
+Implementado:
+
+- Creación de parejas y generación de código temporal.
+- Copia del código y aviso de que solo se muestra una vez.
+- Unión mediante código de invitación.
+- Lista de parejas con estados pendiente, activa y cerrada.
+- Preguntas dinámicas para responder sobre sí mismo o la pareja.
+- Guardado de respuestas sin persistencia local.
+- Score recreativo con ganador o empate.
+- Sin exposición de respuestas privadas completas.
+- npm run lint, npm run format:check y npm run build verificados.
 
 
 16. FASE 10 - PANEL ADMINISTRATIVO

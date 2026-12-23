@@ -1,10 +1,11 @@
-import { Bell, Heart, Home, UserRound, UsersRound } from 'lucide-react'
+import { Bell, Heart, Home, Link2, UserRound, UsersRound } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 
 const items = [
   { label: 'Inicio', to: '/app', icon: Home },
   { label: 'Mi perfil', to: '/app/profile', icon: UserRound },
   { label: 'Mis twins', to: '/app/twins', icon: Heart },
+  { label: 'Invitaciones', to: '/app/invitations', icon: Link2 },
   { label: 'Notificaciones', to: '/app/notifications', icon: Bell },
   { label: 'Parejas', to: '/app/partner-pairs', icon: UsersRound },
 ]

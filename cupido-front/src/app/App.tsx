@@ -13,6 +13,7 @@ import { ProfilePage } from '@/pages/profile/ProfilePage'
 import { CampaignPage } from '@/pages/campaigns/CampaignPage'
 import { QuestionnairePage } from '@/pages/campaigns/QuestionnairePage'
 import { InvitationPage } from '@/pages/invitations/InvitationPage'
+import { InvitationsPage } from '@/pages/invitations/InvitationsPage'
 
 function NotFoundPage() {
   return (
@@ -77,6 +78,14 @@ export function App() {
           element={
             <AuthenticatedLayout>
               <QuestionnairePage />
+            </AuthenticatedLayout>
+          }
+        />
+        <Route
+          path="/app/invitations"
+          element={
+            <AuthenticatedLayout>
+              <InvitationsPage />
             </AuthenticatedLayout>
           }
         />

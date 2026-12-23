@@ -235,6 +235,7 @@ function InvitationCard({
   const { showToast } = useToast()
   const [loading, setLoading] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [menuPosition, setMenuPosition] = useState({ top: 0, right: 16 })
   const storedUrl =
     invitation.invitationUrl || readInvitationShares()[invitation.invitationId] || ''
   const [sharing, setSharing] = useState(false)
@@ -272,9 +273,7 @@ function InvitationCard({
     }
   }
   return (
-    <Card
-      className={`relative flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between ${menuOpen ? 'z-20' : ''}`}
-    >
+    <Card className="relative flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-semibold text-ink">Campaña: {invitation.campaignSlug}</span>
@@ -292,14 +291,28 @@ function InvitationCard({
       <div className="relative" ref={menuRef}>
         <Button
           aria-label="Acciones de la invitación"
-          onClick={() => setMenuOpen((open) => !open)}
+          onClick={(event) => {
+            const rect = event.currentTarget.getBoundingClientRect()
+            const menuHeight = 180
+            setMenuPosition({
+              top:
+                rect.bottom + menuHeight > window.innerHeight
+                  ? rect.top - menuHeight
+                  : rect.bottom + 8,
+              right: Math.max(12, window.innerWidth - rect.right),
+            })
+            setMenuOpen((open) => !open)
+          }}
           size="sm"
           variant="ghost"
         >
           <MoreVertical size={19} />
         </Button>
         {menuOpen && (
-          <div className="absolute right-0 top-12 z-50 grid min-w-52 gap-1 rounded-2xl border border-ink/10 bg-white p-2 shadow-soft">
+          <div
+            className="fixed z-[100] grid min-w-52 gap-1 rounded-2xl border border-ink/10 bg-white p-2 shadow-soft"
+            style={{ right: menuPosition.right, top: menuPosition.top }}
+          >
             {storedUrl && (
               <button
                 className="flex min-h-10 items-center gap-2 rounded-xl px-3 text-left text-sm font-medium text-ink hover:bg-blush"

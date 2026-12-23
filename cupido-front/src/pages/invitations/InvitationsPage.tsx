@@ -125,7 +125,14 @@ export function InvitationsPage() {
           {invitations.map((invitation) => (
             <InvitationCard
               invitation={invitation}
-              onShowLink={(url) => setNewUrl(url)}
+              onShowLink={(url, invitationId) => {
+                setNewUrl(url)
+                localStorage.setItem(LAST_INVITATION_SHARE_KEY, url)
+                localStorage.setItem(
+                  INVITATION_SHARES_KEY,
+                  JSON.stringify({ ...readInvitationShares(), [invitationId]: url }),
+                )
+              }}
               key={invitation.invitationId}
               onRevoked={(id) =>
                 setInvitations((current) =>
@@ -221,7 +228,7 @@ function InvitationCard({
   onRevoked,
 }: {
   invitation: InvitationResponse
-  onShowLink: (url: string) => void
+  onShowLink: (url: string, invitationId: string) => void
   onRevoked: (id: string) => void
 }) {
   const { showToast } = useToast()
@@ -229,6 +236,18 @@ function InvitationCard({
   const [menuOpen, setMenuOpen] = useState(false)
   const storedUrl =
     invitation.invitationUrl || readInvitationShares()[invitation.invitationId] || ''
+  const [sharing, setSharing] = useState(false)
+  async function showLink() {
+    setSharing(true)
+    try {
+      const result = storedUrl ? null : await invitationApi.share(invitation.invitationId)
+      const url = storedUrl || result?.invitationUrl || ''
+      if (url) onShowLink(url, invitation.invitationId)
+      setMenuOpen(false)
+    } finally {
+      setSharing(false)
+    }
+  }
   async function revoke() {
     if (!window.confirm('¿Quieres revocar esta invitación?')) return
     setLoading(true)
@@ -243,7 +262,9 @@ function InvitationCard({
     }
   }
   return (
-    <Card className="relative flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+    <Card
+      className={`relative flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between ${menuOpen ? 'z-20' : ''}`}
+    >
       <div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-semibold text-ink">Campaña: {invitation.campaignSlug}</span>
@@ -268,23 +289,31 @@ function InvitationCard({
           <MoreVertical size={19} />
         </Button>
         {menuOpen && (
-          <div className="absolute right-0 top-12 z-10 grid min-w-52 gap-1 rounded-2xl border border-ink/10 bg-white p-2 shadow-soft">
+          <div className="absolute right-0 top-12 z-50 grid min-w-52 gap-1 rounded-2xl border border-ink/10 bg-white p-2 shadow-soft">
             {storedUrl && (
               <button
                 className="flex min-h-10 items-center gap-2 rounded-xl px-3 text-left text-sm font-medium text-ink hover:bg-blush"
-                onClick={() => {
-                  onShowLink(storedUrl)
-                  setMenuOpen(false)
-                }}
+                disabled={sharing}
+                onClick={() => void showLink()}
                 type="button"
               >
                 <Eye size={16} /> Volver a ver enlace
               </button>
             )}
+            {!invitation.revoked && !storedUrl && (
+              <button
+                className="flex min-h-10 items-center gap-2 rounded-xl px-3 text-left text-sm font-medium text-ink hover:bg-blush"
+                disabled={sharing}
+                onClick={() => void showLink()}
+                type="button"
+              >
+                <Eye size={16} /> Generar enlace para compartir
+              </button>
+            )}
             {!invitation.revoked && (
               <button
                 className="flex min-h-10 items-center gap-2 rounded-xl px-3 text-left text-sm font-medium text-error hover:bg-blush"
-                disabled={loading}
+                disabled={loading || sharing}
                 onClick={() => {
                   setMenuOpen(false)
                   void revoke()

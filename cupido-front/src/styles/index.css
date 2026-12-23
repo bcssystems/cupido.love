@@ -1,0 +1,56 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  --color-rose: #e9a6b5;
+  --color-rose-dark: #c76b83;
+  --color-blush: #fbe8ec;
+  --color-lavender: #e8e0f8;
+  --color-peach: #f9d9c7;
+  --color-cream: #fff9f5;
+  --color-sage: #dcebdd;
+  --color-ink: #46343b;
+  --color-muted: #806c75;
+  --color-success: #6c9a7a;
+  --color-error: #c95c65;
+  --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Playfair Display', Georgia, serif;
+  --shadow-soft: 0 16px 45px rgb(70 52 59 / 0.08);
+}
+
+:root {
+  font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+  color: #46343b;
+  background: #fff9f5;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: #fff9f5;
+}
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+:focus-visible {
+  outline: 3px solid #c76b83;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

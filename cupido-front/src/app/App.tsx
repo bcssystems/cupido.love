@@ -1,0 +1,92 @@
+import { HeartPulse } from 'lucide-react'
+import { Link, Route, Routes } from 'react-router-dom'
+import { PublicLayout } from '@/components/layout/PublicLayout'
+import { AuthenticatedLayout } from '@/components/layout/AuthenticatedLayout'
+import { ProtectedRoute } from './ProtectedRoute'
+import { AuthErrorPage } from '@/pages/auth/AuthErrorPage'
+import { LoginPage } from '@/pages/auth/LoginPage'
+import { RegisterPage } from '@/pages/auth/RegisterPage'
+import { SessionExpiredPage } from '@/pages/auth/SessionExpiredPage'
+import { DashboardPage } from '@/pages/app/DashboardPage'
+import { HealthPage } from '@/pages/HealthPage'
+import { ProfilePage } from '@/pages/profile/ProfilePage'
+
+function NotFoundPage() {
+  return (
+    <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 text-center">
+      <HeartPulse className="text-rose" size={36} />
+      <h1 className="font-display text-3xl text-ink">Página no encontrada</h1>
+      <Link className="text-rose-dark underline-offset-4 hover:underline" to="/health">
+        Volver al estado del frontend
+      </Link>
+    </div>
+  )
+}
+
+export function App() {
+  return (
+    <Routes>
+      <Route element={<PublicLayout />}>
+        <Route path="/" element={<HealthPage />} />
+        <Route path="/health" element={<HealthPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/signup" element={<RegisterPage />} />
+        <Route path="/auth/error" element={<AuthErrorPage />} />
+        <Route path="/auth/session-expired" element={<SessionExpiredPage />} />
+      </Route>
+      <Route element={<ProtectedRoute />}>
+        <Route
+          path="/app"
+          element={
+            <AuthenticatedLayout>
+              <DashboardPage />
+            </AuthenticatedLayout>
+          }
+        />
+        <Route
+          path="/app/onboarding"
+          element={
+            <AuthenticatedLayout>
+              <ProfilePage onboarding />
+            </AuthenticatedLayout>
+          }
+        />
+        <Route
+          path="/app/profile"
+          element={
+            <AuthenticatedLayout>
+              <ProfilePage />
+            </AuthenticatedLayout>
+          }
+        />
+        <Route
+          path="/app/twins"
+          element={
+            <AuthenticatedLayout>
+              <div>Twins próximamente</div>
+            </AuthenticatedLayout>
+          }
+        />
+        <Route
+          path="/app/notifications"
+          element={
+            <AuthenticatedLayout>
+              <div>Notificaciones próximamente</div>
+            </AuthenticatedLayout>
+          }
+        />
+        <Route
+          path="/app/partner-pairs"
+          element={
+            <AuthenticatedLayout>
+              <div>Parejas próximamente</div>
+            </AuthenticatedLayout>
+          }
+        />
+      </Route>
+      <Route element={<PublicLayout />}>
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
+  )
+}

@@ -1,0 +1,31 @@
+import { Bell, Heart, Home, UserRound, UsersRound } from 'lucide-react'
+import { NavLink } from 'react-router-dom'
+
+const items = [
+  { label: 'Inicio', to: '/app', icon: Home },
+  { label: 'Mi perfil', to: '/app/profile', icon: UserRound },
+  { label: 'Mis twins', to: '/app/twins', icon: Heart },
+  { label: 'Notificaciones', to: '/app/notifications', icon: Bell },
+  { label: 'Parejas', to: '/app/partner-pairs', icon: UsersRound },
+]
+
+export function DesktopSidebar() {
+  return (
+    <aside className="hidden w-64 shrink-0 rounded-3xl border border-white/80 bg-white/70 p-3 shadow-soft lg:block">
+      <nav aria-label="Navegación de usuario" className="grid gap-1">
+        {items.map(({ icon: Icon, label, to }) => (
+          <NavLink
+            className={({ isActive }) =>
+              `flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium ${isActive ? 'bg-blush text-rose-dark' : 'text-muted hover:bg-blush/60'}`
+            }
+            key={to}
+            to={to}
+          >
+            <Icon aria-hidden="true" size={18} />
+            {label}
+          </NavLink>
+        ))}
+      </nav>
+    </aside>
+  )
+}

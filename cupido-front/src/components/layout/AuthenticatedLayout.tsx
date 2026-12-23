@@ -2,6 +2,7 @@ import { Heart } from 'lucide-react'
 import type { PropsWithChildren } from 'react'
 import { DesktopSidebar } from './DesktopSidebar'
 import { MobileBottomNav } from './MobileBottomNav'
+import { NotificationBell } from '@/components/notifications/NotificationBell'
 
 export function AuthenticatedLayout({ children }: PropsWithChildren) {
   return (
@@ -14,7 +15,10 @@ export function AuthenticatedLayout({ children }: PropsWithChildren) {
             </span>
             <span className="font-display text-2xl font-semibold tracking-tight">Cupido</span>
           </div>
-          <span className="hidden text-sm text-muted sm:block">Tu espacio seguro</span>
+          <div className="flex items-center gap-2">
+            <NotificationBell />
+            <span className="hidden text-sm text-muted sm:block">Tu espacio seguro</span>
+          </div>
         </div>
       </header>
       <div className="mx-auto flex w-full max-w-7xl gap-6 px-5 py-6 pb-24 sm:px-8 lg:py-8 lg:pb-8">

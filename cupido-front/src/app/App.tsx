@@ -15,6 +15,7 @@ import { QuestionnairePage } from '@/pages/campaigns/QuestionnairePage'
 import { InvitationPage } from '@/pages/invitations/InvitationPage'
 import { InvitationsPage } from '@/pages/invitations/InvitationsPage'
 import { TwinsPage } from '@/pages/twins/TwinsPage'
+import { NotificationsPage } from '@/pages/notifications/NotificationsPage'
 
 function NotFoundPage() {
   return (
@@ -102,7 +103,7 @@ export function App() {
           path="/app/notifications"
           element={
             <AuthenticatedLayout>
-              <div>Notificaciones próximamente</div>
+              <NotificationsPage />
             </AuthenticatedLayout>
           }
         />

@@ -1,5 +1,6 @@
 import { Bell, Heart, Home, UserRound } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
+import { useNotifications } from '@/features/notifications/useNotifications'
 
 const items = [
   { label: 'Inicio', to: '/app', icon: Home },
@@ -9,6 +10,7 @@ const items = [
 ]
 
 export function MobileBottomNav() {
+  const { unreadCount } = useNotifications()
   return (
     <nav
       aria-label="Navegación principal"
@@ -23,7 +25,17 @@ export function MobileBottomNav() {
             key={to}
             to={to}
           >
-            <Icon aria-hidden="true" size={18} />
+            <span className="relative">
+              <Icon aria-hidden="true" size={18} />
+              {to === '/app/notifications' && unreadCount > 0 && (
+                <span
+                  aria-label={`${unreadCount} sin leer`}
+                  className="absolute -right-2 -top-2 grid min-w-3.5 place-items-center rounded-full bg-rose-dark px-1 text-[9px] font-bold text-white"
+                >
+                  {unreadCount > 99 ? '99+' : unreadCount}
+                </span>
+              )}
+            </span>
             {label}
           </NavLink>
         ))}

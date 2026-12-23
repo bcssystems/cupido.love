@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom'
 import { App } from '@/app/App'
 import { ToastProvider } from '@/components/feedback/ToastProvider'
 import { AuthProvider } from '@/features/auth/AuthProvider'
+import { NotificationProvider } from '@/features/notifications/NotificationProvider'
 import '@/styles/index.css'
 
 createRoot(document.getElementById('root')!).render(
@@ -11,7 +12,9 @@ createRoot(document.getElementById('root')!).render(
     <BrowserRouter>
       <ToastProvider>
         <AuthProvider>
-          <App />
+          <NotificationProvider>
+            <App />
+          </NotificationProvider>
         </AuthProvider>
       </ToastProvider>
     </BrowserRouter>

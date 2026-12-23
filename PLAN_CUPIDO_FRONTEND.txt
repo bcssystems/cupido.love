@@ -38,7 +38,8 @@ ESTADO DE IMPLEMENTACION
 - Fase 9 - Dinámica para parejas: COMPLETADA.
 - Fase 10 - Panel administrativo: COMPLETADA.
 - Fase 11 - Contratos administrativos completos: COMPLETADA.
-- Siguientes fases: pruebas finales, hardening de seguridad y deployment.
+- Fase 12 - Pruebas finales y accesibilidad: IMPLEMENTADA.
+- Siguiente fase: hardening de seguridad y deployment.
 
 FASE 10 - PANEL ADMINISTRATIVO
 =============================
@@ -109,6 +110,28 @@ Planificada:
 - Configurar build reproducible y health checks.
 - Ejecutar pruebas de integración contra backend desplegado.
 - Documentar rollback, observabilidad y checklist de release.
+
+FASE 12 - PRUEBAS FINALES Y ACCESIBILIDAD
+=========================================
+
+Estado: IMPLEMENTADA.
+
+Implementado:
+
+- Prueba unitaria de reemplazo seguro de contenido de preguntas.
+- Navegación de foco y cierre Escape en diálogos.
+- IDs accesibles para títulos y descripciones de modales.
+- Estados de carga anunciados mediante aria-live.
+- Mensajes específicos para errores HTTP 400, 404 y 409.
+- Reintento visible en listados administrativos.
+- Validación frontend, formato y build de producción.
+- Revisión de privacidad: sin JWT, códigos o respuestas sensibles en storage.
+
+Validación backend completa pendiente de credenciales locales de PostgreSQL:
+
+- Las pruebas unitarias aisladas pasan.
+- CupidoApplicationTests requiere una base PostgreSQL configurada; el entorno
+  actual rechaza la contraseña del usuario root.
 
 Implementado en la Fase 1:
 

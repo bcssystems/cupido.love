@@ -77,6 +77,10 @@ public class Invitation {
         this.revokedAt = now;
     }
 
+    public void replaceTokenHash(String tokenHash) {
+        this.tokenHash = tokenHash;
+    }
+
     public boolean isAvailable(Instant now) {
         return revokedAt == null && expiresAt.isAfter(now) && responseCount < maxResponses;
     }

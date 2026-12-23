@@ -9,6 +9,7 @@ import com.corazonmio.cupido.domain.invitation.dto.response.InvitationResponse;
 
 public interface InvitationService {
     InvitationResponse create(UUID ownerId, CreateInvitationRequest request);
+    InvitationResponse share(UUID ownerId, UUID invitationId);
     List<InvitationResponse> list(UUID ownerId);
     void revoke(UUID ownerId, UUID invitationId);
     InvitationPreviewResponse preview(String rawToken);

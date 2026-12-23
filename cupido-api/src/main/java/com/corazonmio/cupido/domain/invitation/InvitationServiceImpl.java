@@ -65,6 +65,17 @@ public class InvitationServiceImpl implements InvitationService {
     }
 
     @Override
+    @Transactional
+    public InvitationResponse share(UUID ownerId, UUID invitationId) {
+        Invitation invitation = invitationRepository.findByInvitationIdAndOwner_UserId(invitationId, ownerId)
+                .orElseThrow(() -> new InvitationNotFoundException(invitationId));
+        if (!invitation.isAvailable(Instant.now())) throw new InvitationNotFoundException(invitationId);
+        String rawToken = generateToken();
+        invitation.replaceTokenHash(tokenService.hashToken(rawToken));
+        return InvitationResponse.from(invitation, buildInvitationUrl(rawToken));
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public List<InvitationResponse> list(UUID ownerId) {
         return invitationRepository.findByOwner_UserIdOrderByCreatedAtDesc(ownerId)

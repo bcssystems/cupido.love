@@ -38,6 +38,11 @@ public class InvitationOwnerController {
         return invitationService.list(auth.userId());
     }
 
+    @PostMapping("/{invitationId}/share")
+    public InvitationResponse share(@AuthenticationPrincipal AuthContext auth, @PathVariable UUID invitationId) {
+        return invitationService.share(auth.userId(), invitationId);
+    }
+
     @DeleteMapping("/{invitationId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void revoke(@AuthenticationPrincipal AuthContext auth, @PathVariable UUID invitationId) {

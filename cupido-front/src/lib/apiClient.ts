@@ -18,8 +18,12 @@ async function rawRequest<T>(path: string, options: RequestOptions = {}) {
   const headers = new Headers(options.headers)
   if (options.body !== undefined) headers.set('Content-Type', 'application/json')
   if (method !== 'GET') {
-    await fetch(`${API_BASE_URL}/auth/csrf`, { credentials: 'include' })
-    const csrfToken = getCsrfToken()
+    const csrfResponse = await fetch(`${API_BASE_URL}/auth/csrf`, { credentials: 'include' })
+    const csrfPayload = (await csrfResponse.json()) as {
+      data?: { token?: string }
+      token?: string
+    }
+    const csrfToken = csrfPayload.data?.token || csrfPayload.token || getCsrfToken()
     if (csrfToken) headers.set('X-XSRF-TOKEN', csrfToken)
   }
 

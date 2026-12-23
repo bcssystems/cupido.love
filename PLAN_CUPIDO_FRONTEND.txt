@@ -34,7 +34,8 @@ ESTADO DE IMPLEMENTACION
 - Fase 5 - Campañas y cuestionarios: COMPLETADA.
 - Fase 6 - Invitaciones: COMPLETADA.
 - Fase 7 - Twins e interacciones: COMPLETADA.
-- Siguiente fase: notificaciones.
+- Fase 8 - Notificaciones: COMPLETADA.
+- Siguiente fase: dinámica para parejas.
 
 Implementado en la Fase 1:
 
@@ -602,6 +603,20 @@ Tareas:
 - Estado vacío.
 - Enlace contextual a twin o campaña.
 - No crear UI de mensajes.
+
+Estado: COMPLETADA.
+
+Implementado:
+
+- Bandeja privada en /app/notifications.
+- Carga y ordenamiento de notificaciones del backend.
+- Contador de notificaciones no leídas en header y navegación móvil.
+- Marcado individual como leída con actualización optimista.
+- Iconos y acciones contextuales para twins y campañas.
+- Estados de carga, error y bandeja vacía.
+- Fechas relativas con fecha completa accesible.
+- Sin implementar chat ni mensajería.
+- npm run lint, npm run format:check y npm run build verificados.
 
 
 15. FASE 9 - DINÁMICA PARA PAREJAS

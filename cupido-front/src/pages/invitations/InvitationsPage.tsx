@@ -27,24 +27,13 @@ import type { InvitationResponse } from '@/features/invitations/invitation.types
 import { ApiError } from '@/lib/errors'
 import cupidoIcon from '@/assets/images/iconocupido.png'
 
-const LAST_INVITATION_SHARE_KEY = 'cupido:last-invitation-share'
-const INVITATION_SHARES_KEY = 'cupido:invitation-shares'
-
-function readInvitationShares(): Record<string, string> {
-  try {
-    return JSON.parse(localStorage.getItem(INVITATION_SHARES_KEY) || '{}') as Record<string, string>
-  } catch {
-    return {}
-  }
-}
-
 export function InvitationsPage() {
   const [campaign, setCampaign] = useState<CampaignResponse | null>(null)
   const [invitations, setInvitations] = useState<InvitationResponse[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [showCreate, setShowCreate] = useState(false)
-  const [newUrl, setNewUrl] = useState(() => localStorage.getItem(LAST_INVITATION_SHARE_KEY) || '')
+  const [newUrl, setNewUrl] = useState('')
   useEffect(() => {
     Promise.all([campaignApi.getActive().catch(() => null), invitationApi.list()])
       .then(([activeCampaign, currentInvitations]) => {
@@ -97,16 +86,6 @@ export function InvitationsPage() {
           onCreated={(invitation) => {
             setInvitations((current) => [invitation, ...current])
             setNewUrl(invitation.invitationUrl || '')
-            if (invitation.invitationUrl) {
-              localStorage.setItem(LAST_INVITATION_SHARE_KEY, invitation.invitationUrl)
-              localStorage.setItem(
-                INVITATION_SHARES_KEY,
-                JSON.stringify({
-                  ...readInvitationShares(),
-                  [invitation.invitationId]: invitation.invitationUrl,
-                }),
-              )
-            }
             setShowCreate(false)
           }}
         />
@@ -126,14 +105,7 @@ export function InvitationsPage() {
           {invitations.map((invitation) => (
             <InvitationCard
               invitation={invitation}
-              onShowLink={(url, invitationId) => {
-                setNewUrl(url)
-                localStorage.setItem(LAST_INVITATION_SHARE_KEY, url)
-                localStorage.setItem(
-                  INVITATION_SHARES_KEY,
-                  JSON.stringify({ ...readInvitationShares(), [invitationId]: url }),
-                )
-              }}
+              onShowLink={(url) => setNewUrl(url)}
               key={invitation.invitationId}
               onRevoked={(id) =>
                 setInvitations((current) =>
@@ -229,15 +201,14 @@ function InvitationCard({
   onRevoked,
 }: {
   invitation: InvitationResponse
-  onShowLink: (url: string, invitationId: string) => void
+  onShowLink: (url: string) => void
   onRevoked: (id: string) => void
 }) {
   const { showToast } = useToast()
   const [loading, setLoading] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [menuPosition, setMenuPosition] = useState({ top: 0, right: 16 })
-  const storedUrl =
-    invitation.invitationUrl || readInvitationShares()[invitation.invitationId] || ''
+  const storedUrl = invitation.invitationUrl || ''
   const [sharing, setSharing] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -253,7 +224,7 @@ function InvitationCard({
       const result =
         !regenerate && storedUrl ? null : await invitationApi.share(invitation.invitationId)
       const url = storedUrl || result?.invitationUrl || ''
-      if (url) onShowLink(url, invitation.invitationId)
+      if (url) onShowLink(url)
       setMenuOpen(false)
     } finally {
       setSharing(false)

@@ -1,48 +1,89 @@
-# Cupido: despliegue de producción
+# Cupido: despliegue de producción sin Docker
 
 ## Requisitos
 
-- Docker y Docker Compose.
-- Un dominio con TLS terminado delante de `web`.
+- Ubuntu/Debian con Java 21, Node.js 22, Maven Wrapper, PostgreSQL y Nginx.
+- Un dominio apuntando al servidor.
 - Credenciales de PostgreSQL y OAuth de Google.
 - Secretos JWT generados aleatoriamente; nunca usar los valores del ejemplo.
 
-## Configuración
+## Estructura del servidor
+
+```text
+/var/www/cupido/
+├── cupido-api/
+└── cupido-front/
+/etc/cupido/cupido.env
+/etc/systemd/system/cupido-api.service
+/etc/nginx/sites-available/cupido.love
+```
+
+El servicio corre como usuario de sistema `cupido`, no como root.
+
+## Instalación inicial
 
 ```bash
-cp .env.production.example .env
+sudo useradd --system --home /var/www/cupido --shell /usr/sbin/nologin cupido || true
+sudo mkdir -p /var/www/cupido /etc/cupido
+sudo chown -R cupido:cupido /var/www/cupido
+git clone https://github.com/bcssystems/cupido.love.git /var/www/cupido
+sudo cp ops/systemd/cupido-api.service /etc/systemd/system/
+sudo cp ops/nginx/cupido.love.conf /etc/nginx/sites-available/cupido.love
+sudo ln -s /etc/nginx/sites-available/cupido.love /etc/nginx/sites-enabled/cupido.love
+sudo chmod 600 /etc/cupido/cupido.env
 openssl rand -base64 48
 ```
 
-Completa `.env` con valores reales. `CORS_ORIGINS` y `FRONTEND_URL` deben usar el
-origen HTTPS exacto, sin una barra final. El archivo `.env` está excluido de Git.
+Completa `/etc/cupido/cupido.env` basándote en `.env.production.example`. Nunca
+guardes ese archivo dentro del repositorio. `CORS_ORIGINS` y `FRONTEND_URL` deben
+usar el origen HTTPS exacto, sin una barra final.
 
-## Arranque
+## TLS con Certbot
 
 ```bash
-docker compose -f docker-compose.prod.yml up -d --build
-docker compose -f docker-compose.prod.yml ps
+sudo nginx -t
+sudo systemctl reload nginx
+sudo certbot --nginx -d cupido.love -d www.cupido.love
+```
+
+Certbot agregará la redirección HTTPS. Verifica que `X-Forwarded-Proto` se
+conserve para que OAuth y las cookies seguras funcionen correctamente.
+
+## Primer arranque
+
+```bash
+cd /var/www/cupido
+cd cupido-api
+./mvnw -DskipTests package
+cd ../cupido-front
+npm ci
+npm run build
+sudo systemctl daemon-reload
+sudo systemctl enable --now cupido-api
+sudo nginx -t && sudo systemctl reload nginx
 curl https://cupido.love/api/v1/health
 ```
 
-La respuesta esperada del health check contiene `"status":"UP"`. Nginx sirve el
-frontend, enruta `/api/` hacia Spring Boot y conserva las rutas OAuth.
+La respuesta esperada contiene `"status":"UP"`.
 
-## TLS y proxy externo
+## Actualizaciones
 
-El contenedor `web` escucha HTTP en el puerto configurado. En producción debe
-estar detrás de un proxy TLS (Caddy, Nginx, Traefik o el balanceador del
-proveedor). El proxy debe reenviar `Host`, `X-Forwarded-For` y
-`X-Forwarded-Proto: https`.
+Desde `/var/www/cupido`:
 
-No expongas directamente el contenedor `api` ni PostgreSQL a Internet.
+```bash
+sudo bash /var/www/cupido/ops/deploy-bare-metal.sh
+```
 
-## Base de datos y backups
+El script actualiza el código, compila ambos proyectos, valida Nginx, reinicia
+Spring Boot y espera el health check antes de recargar Nginx.
 
-- Ejecuta backups PostgreSQL cifrados y prueba restauraciones periódicamente.
-- Conserva los volúmenes fuera del ciclo de reemplazo de contenedores.
+## PostgreSQL y backups
+
+- Mantén PostgreSQL como servicio del sistema o en un proveedor administrado.
+- Ejecuta backups cifrados y prueba restauraciones periódicamente.
 - Flyway ejecuta las migraciones al iniciar la API.
 - Antes de migraciones importantes, crea un backup y prepara rollback.
+- No expongas PostgreSQL ni el puerto 8080 a Internet.
 
 ## CI
 
@@ -52,12 +93,13 @@ se almacenan en el repositorio.
 
 ## Checklist de release
 
-- [ ] `.env` completo con secretos fuertes.
+- [ ] `/etc/cupido/cupido.env` completo con secretos fuertes y permisos `600`.
 - [ ] `CORS_ORIGINS` limitado al dominio real.
 - [ ] OAuth de Google configurado con callback HTTPS.
 - [ ] DNS y TLS verificados.
 - [ ] Backup inicial de PostgreSQL creado.
 - [ ] `/api/v1/health` responde `UP`.
+- [ ] Servicio `cupido-api` habilitado en systemd.
 - [ ] Login, logout, refresh y CSRF verificados.
 - [ ] Flujo de campaña y matching verificado.
 - [ ] Logs revisados sin tokens ni respuestas privadas.

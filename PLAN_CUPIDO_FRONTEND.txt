@@ -32,7 +32,8 @@ ESTADO DE IMPLEMENTACION
 - Fase 3 - Autenticación: BASE IMPLEMENTADA.
 - Fase 4 - Onboarding y perfil: COMPLETADA.
 - Fase 5 - Campañas y cuestionarios: COMPLETADA.
-- Siguiente fase: invitaciones avanzadas y twins.
+- Fase 6 - Invitaciones: COMPLETADA.
+- Siguiente fase: twins e interacciones.
 
 Implementado en la Fase 1:
 
@@ -537,6 +538,18 @@ Pantallas:
 
 El código/token debe mostrarse solamente cuando el backend lo devuelve tras
 crear la invitación. No almacenar tokens en estado global persistente.
+
+Estado: COMPLETADA.
+
+Implementado:
+
+- Creación de invitaciones con campaña, expiración y máximo de respuestas.
+- Lista privada de invitaciones del usuario.
+- Revocación de invitaciones.
+- Copia del enlace únicamente después de crearlo.
+- Preview público y cuestionario público por token.
+- Manejo de invitaciones expiradas, revocadas o agotadas.
+- El token no se persiste en localStorage ni sessionStorage.
 
 
 13. FASE 7 - TWINS

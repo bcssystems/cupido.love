@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { LogOut } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { LoadingState } from '@/components/feedback/LoadingState'
 import { Button } from '@/components/ui/Button'
@@ -10,7 +9,7 @@ import type { ProfileResponse } from '@/features/profile/profile.types'
 import { ApiError } from '@/lib/errors'
 
 export function DashboardPage() {
-  const { logout, user } = useAuth()
+  const { user } = useAuth()
   const navigate = useNavigate()
   const [profile, setProfile] = useState<ProfileResponse | null>(null)
   const [profileError, setProfileError] = useState(false)
@@ -26,10 +25,6 @@ export function DashboardPage() {
       })
   }, [navigate])
 
-  async function handleLogout() {
-    await logout()
-    navigate('/login', { replace: true })
-  }
   if (!profile && !profileError) return <LoadingState label="Preparando tu espacio..." />
   if (profileError)
     return (
@@ -56,10 +51,6 @@ export function DashboardPage() {
       <Card className="p-6">
         <p className="text-sm text-muted">Sesión activa como</p>
         <p className="mt-1 font-semibold text-ink">{user?.email}</p>
-        <Button className="mt-5" onClick={() => void handleLogout()} variant="ghost">
-          <LogOut aria-hidden="true" size={17} />
-          Cerrar sesión
-        </Button>
       </Card>
     </div>
   )

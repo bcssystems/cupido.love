@@ -129,7 +129,17 @@ export function PartnerPairsPage() {
         <div className="grid gap-4">
           <h2 className="font-display text-2xl font-semibold text-ink">Tus dinámicas</h2>
           {pairs.map((pair) => (
-            <PartnerPairCard key={pair.pairId} pair={pair} />
+            <PartnerPairCard
+              key={pair.pairId}
+              onClosed={(pairId) =>
+                setPairs((current) =>
+                  current.map((item) =>
+                    item.pairId === pairId ? { ...item, status: 'CLOSED' } : item,
+                  ),
+                )
+              }
+              pair={pair}
+            />
           ))}
         </div>
       )}

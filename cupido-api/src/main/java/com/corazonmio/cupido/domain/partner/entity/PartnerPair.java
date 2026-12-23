@@ -72,4 +72,8 @@ public class PartnerPair {
         this.status = PartnerPairStatus.ACTIVE;
         this.linkedAt = now;
     }
+
+    public void close() {
+        this.status = PartnerPairStatus.CLOSED;
+    }
 }

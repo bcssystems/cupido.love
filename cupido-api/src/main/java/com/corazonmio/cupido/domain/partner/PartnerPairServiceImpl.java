@@ -87,6 +87,17 @@ public class PartnerPairServiceImpl implements PartnerPairService {
     }
 
     @Override
+    @Transactional
+    public void close(UUID userId, UUID pairId) {
+        PartnerPair pair = pairRepository.findById(pairId).orElseThrow(PartnerPairNotFoundException::new);
+        if (!pair.getOwner().getUserId().equals(userId)
+                && (pair.getPartner() == null || !pair.getPartner().getUserId().equals(userId))) {
+            throw new PartnerPairNotFoundException();
+        }
+        pair.close();
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public List<QuestionResponse> questions(UUID userId, UUID pairId) {
         requireActiveMember(userId, pairId);

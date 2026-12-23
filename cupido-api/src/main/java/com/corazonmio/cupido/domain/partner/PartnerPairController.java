@@ -6,6 +6,7 @@ import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -43,6 +44,12 @@ public class PartnerPairController {
     @GetMapping
     public List<PartnerPairResponse> list(@AuthenticationPrincipal AuthContext auth) {
         return pairService.list(auth.userId());
+    }
+
+    @DeleteMapping("/{pairId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void close(@AuthenticationPrincipal AuthContext auth, @PathVariable UUID pairId) {
+        pairService.close(auth.userId(), pairId);
     }
 
     @GetMapping("/{pairId}/questions")

@@ -9,6 +9,7 @@ import { Card } from '@/components/ui/Card'
 import { adminApi } from '@/features/admin/admin.api'
 import type { CampaignQuestionResponse } from '@/features/admin/admin.types'
 import type { CampaignResponse, CampaignStatus } from '@/features/campaigns/campaign.types'
+import type { QuestionResponse } from '@/features/questionnaire/questionnaire.types'
 import { ApiError } from '@/lib/errors'
 
 const nextStatuses: Partial<Record<CampaignStatus, CampaignStatus[]>> = {
@@ -23,6 +24,9 @@ export function AdminCampaignDetailPage() {
   const [campaign, setCampaign] = useState<CampaignResponse | null>(null)
   const [loading, setLoading] = useState(true)
   const [questions, setQuestions] = useState<CampaignQuestionResponse[]>([])
+  const [availableQuestions, setAvailableQuestions] = useState<QuestionResponse[]>([])
+  const [selectedQuestion, setSelectedQuestion] = useState('')
+  const [assigning, setAssigning] = useState(false)
   const [error, setError] = useState('')
   const [transition, setTransition] = useState<CampaignStatus | null>(null)
   const load = useCallback(
@@ -31,9 +35,16 @@ export function AdminCampaignDetailPage() {
         .getCampaign(campaignId)
         .then((result) => {
           setCampaign(result)
-          return adminApi.listCampaignQuestions(campaignId)
+          return Promise.all([adminApi.listCampaignQuestions(campaignId), adminApi.listQuestions()])
         })
-        .then(setQuestions)
+        .then(([assigned, all]) => {
+          setQuestions(assigned)
+          setAvailableQuestions(
+            all.filter(
+              (question) => !assigned.some((item) => item.questionId === question.questionId),
+            ),
+          )
+        })
         .catch((requestError) =>
           setError(
             requestError instanceof ApiError && requestError.status === 403
@@ -59,6 +70,22 @@ export function AdminCampaignDetailPage() {
           : 'No pudimos cambiar el estado de la campaña.',
       )
       setTransition(null)
+    }
+  }
+  async function assignExistingQuestion() {
+    if (!selectedQuestion) return
+    setAssigning(true)
+    try {
+      await adminApi.assignQuestion(campaignId, selectedQuestion, {
+        displayOrder: questions.length + 1,
+        required: true,
+      })
+      setSelectedQuestion('')
+      await load()
+    } catch {
+      setError('No pudimos asignar la pregunta a esta campaña.')
+    } finally {
+      setAssigning(false)
     }
   }
   if (loading) return <LoadingState label="Cargando campaña..." />
@@ -122,6 +149,30 @@ export function AdminCampaignDetailPage() {
         <Link to={`/admin/campaigns/${campaign.campaignId}/questions/new`}>
           <Button variant="secondary">Crear y asignar pregunta</Button>
         </Link>
+        <div className="grid gap-3 rounded-2xl bg-lavender/60 p-4">
+          <p className="font-semibold">Asignar una pregunta existente</p>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <select
+              className="min-h-11 flex-1 rounded-xl border border-ink/15 bg-white px-3 text-sm"
+              onChange={(event) => setSelectedQuestion(event.target.value)}
+              value={selectedQuestion}
+            >
+              <option value="">Selecciona una pregunta</option>
+              {availableQuestions.map((question) => (
+                <option key={question.questionId} value={question.questionId}>
+                  {question.code} · {question.prompt}
+                </option>
+              ))}
+            </select>
+            <Button
+              disabled={!selectedQuestion}
+              loading={assigning}
+              onClick={() => void assignExistingQuestion()}
+            >
+              Asignar
+            </Button>
+          </div>
+        </div>
         {questions.length ? (
           <div className="grid gap-2">
             {questions.map((question) => (

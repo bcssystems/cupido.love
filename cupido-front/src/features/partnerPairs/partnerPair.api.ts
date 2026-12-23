@@ -13,6 +13,8 @@ export const partnerPairApi = {
       method: 'POST',
     }),
   list: () => apiRequest<PartnerPairResponse[]>('/users/me/partner-pairs'),
+  close: (pairId: string) =>
+    apiRequest<void>(`/users/me/partner-pairs/${pairId}`, { method: 'DELETE' }),
   questions: (pairId: string) =>
     apiRequest<PartnerQuestion[]>(`/users/me/partner-pairs/${pairId}/questions`),
   submitAnswers: (pairId: string, payload: SubmitPartnerAnswersRequest) =>

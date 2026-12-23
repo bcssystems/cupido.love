@@ -6,7 +6,7 @@ import { MadeWithFooter } from './MadeWithFooter'
 
 export function PublicLayout({ children }: PropsWithChildren) {
   return (
-    <div className="min-h-screen bg-cream text-ink">
+    <div className="flex min-h-screen flex-col bg-cream text-ink">
       <header className="border-b border-blush/80 bg-cream/90 backdrop-blur">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
           <Link className="flex items-center gap-2.5" to="/">
@@ -28,7 +28,7 @@ export function PublicLayout({ children }: PropsWithChildren) {
           </nav>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-12">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-8 sm:px-8 sm:py-12">
         {children ?? <Outlet />}
       </main>
       <MadeWithFooter />

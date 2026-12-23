@@ -17,7 +17,7 @@ export function AuthenticatedLayout({ children }: PropsWithChildren) {
     navigate('/login', { replace: true })
   }
   return (
-    <div className="min-h-screen bg-cream text-ink">
+    <div className="flex min-h-screen flex-col bg-cream text-ink">
       <header className="border-b border-blush/80 bg-cream/90 backdrop-blur">
         <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
           <Link aria-label="Volver a la landing de Cupido" className="flex items-center" to="/">
@@ -33,7 +33,7 @@ export function AuthenticatedLayout({ children }: PropsWithChildren) {
           </div>
         </div>
       </header>
-      <div className="mx-auto flex w-full max-w-7xl gap-6 px-5 py-6 pb-24 sm:px-8 lg:py-8 lg:pb-8">
+      <div className="mx-auto flex w-full max-w-7xl flex-1 gap-6 px-5 py-6 pb-24 sm:px-8 lg:py-8 lg:pb-8">
         <DesktopSidebar />
         <main className="min-w-0 flex-1">{children}</main>
       </div>

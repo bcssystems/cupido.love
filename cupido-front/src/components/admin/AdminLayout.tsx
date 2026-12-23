@@ -14,7 +14,7 @@ const links = [
 
 export function AdminLayout({ children }: PropsWithChildren) {
   return (
-    <div className="min-h-screen bg-cream text-ink">
+    <div className="flex min-h-screen flex-col bg-cream text-ink">
       <header className="border-b border-blush/80 bg-cream/90">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
           <div className="flex items-center gap-3">
@@ -29,7 +29,7 @@ export function AdminLayout({ children }: PropsWithChildren) {
           </NavLink>
         </div>
       </header>
-      <div className="mx-auto flex max-w-7xl gap-6 px-5 py-6 sm:px-8 lg:py-8">
+      <div className="mx-auto flex w-full max-w-7xl flex-1 gap-6 px-5 py-6 sm:px-8 lg:py-8">
         <aside className="sticky top-6 hidden h-fit w-64 shrink-0 self-start rounded-3xl border border-white/80 bg-white/70 p-3 shadow-soft md:block">
           <nav aria-label="Navegación administrativa" className="grid gap-1">
             {links.map(({ end, icon: Icon, label, to }) => (
